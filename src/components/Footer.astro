@@ -1,0 +1,70 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { business, services, isReal, studio } from "../content/site";
+import { telHref, waHref, mailHref } from "../lib/links";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div class="brand">
+      <a href="/" class="home" aria-label="DN Global, home"><Logo light /></a>
+      <p>{business.summary}</p>
+    </div>
+
+    <nav aria-label="Services">
+      <p class="foot-h">Services</p>
+      <ul>
+        {services.map((s) => <li><a href={s.href}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <p class="foot-h">Contact</p>
+      <ul class="contact">
+        <li><a href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp {business.whatsapp}</a></li>
+        <li><a href={telHref()}><Icon name="phone" />{business.phone}</a></li>
+        <li><a href={mailHref()}><Icon name="mail" />{business.email}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="foot-h">Showroom</p>
+      <ul class="contact">
+        <li><Icon name="pin" /><span>{business.street}, {business.city} {business.postalCode}, {business.country}</span></li>
+        <li><Icon name="clock" /><span>{business.hoursShort}</span></li>
+        {isReal(business.mapUrl) && <li><a href={business.mapUrl} target="_blank" rel="noopener">Get directions</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap base">
+    <p>© {year} {business.legalName}</p>
+    <p class="credit">
+      Website by {isReal(studio.url) ? <a href={studio.url} target="_blank" rel="noopener">{studio.name}</a> : <span>{studio.name}</span>}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--color-night); color: var(--color-night-text); padding-top: clamp(3rem, 2.5rem + 2vw, 4.5rem); font-size: 0.9375rem; }
+  .foot { display: grid; gap: 40px; grid-template-columns: 1fr; padding-bottom: 48px; }
+  @media (min-width: 768px) { .foot { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .foot { grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; } }
+  .brand p { margin-top: 16px; color: var(--color-night-muted); max-width: 34ch; }
+  .home { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
+  .foot-h { font-family: var(--font-head); font-weight: 600; font-size: 1.0625rem; margin-bottom: 12px; }
+  ul { display: grid; gap: 4px; }
+  a { color: var(--color-night-text); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  nav a, .contact a { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; }
+  .contact li { display: flex; gap: 10px; align-items: center; min-height: 40px; color: var(--color-night-muted); }
+  .contact :global(.icon) { color: var(--color-night-muted); }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 8px; border-top: 1px solid rgb(238 244 248 / 0.14); color: var(--color-night-muted); font-size: 0.875rem; }
+  .base a { color: var(--color-night-muted); display: inline-flex; align-items: center; min-height: 44px; }
+  .base { align-items: center; }
+  .credit a { color: var(--color-night-text); text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline-color: #fff; }
+  @media (max-width: 1023px) { .site-footer { padding-bottom: 8px; } }
+</style>

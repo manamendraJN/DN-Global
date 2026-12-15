@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DN Global – colour preview</title>
+<style>
+  :root { --page:#ECECE9; --ink:#1C1D1F; --soft:#55585E; --line:#D4D4CF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 48px 20px 96px; }
+  @media (min-width: 768px) { .wrap { padding: 64px 48px 112px; } }
+  h1 { font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem); line-height: 1.15; text-wrap: balance; }
+  .intro { max-width: 65ch; margin-top: 16px; color: var(--soft); text-wrap: pretty; }
+  .intro strong { color: var(--ink); }
+  h2 { font-size: 1.375rem; line-height: 1.2; margin: 64px 0 8px; }
+  h2 + p { color: var(--soft); max-width: 65ch; margin-bottom: 24px; }
+  .grid { display: grid; gap: 32px 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+
+  /* ---- one preview card ---- */
+  .card { display: flex; flex-direction: column; gap: 14px; }
+  .site { background: var(--bg); color: var(--tx); border-radius: 12px; padding: 18px 20px 20px; border: 1px solid rgba(0,0,0,.08); }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .8125rem; }
+  .brand { font-weight: 700; font-size: .9375rem; letter-spacing: -.01em; }
+  .menu { color: var(--mu); display: flex; gap: 12px; }
+  .hero { padding: 28px 0 22px; }
+  .hero h3 { font-size: 1.375rem; line-height: 1.15; font-weight: 700; text-wrap: balance; max-width: 16ch; }
+  .hero p { color: var(--mu); font-size: .875rem; margin-top: 8px; }
+  .actions { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .btn { background: var(--ac); color: var(--on); font-weight: 600; font-size: .875rem; padding: 0 18px; height: 44px; display: inline-flex; align-items: center; border-radius: 8px; }
+  .call { font-size: .875rem; font-weight: 600; color: var(--tx); border-bottom: 1px solid var(--ac); padding-bottom: 1px; }
+  .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .blk { border-radius: 8px; padding: 12px 14px; font-size: .8125rem; border: 1px solid color-mix(in srgb, var(--tx) 9%, transparent); }
+  .blk b { display: block; font-size: .875rem; }
+  .blk span { color: var(--mu); }
+  .sf { background: var(--sf); } .rs { background: var(--rs); }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); }
+
+  .meta h4 { font-size: 1.0625rem; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .num { display: inline-grid; place-items: center; min-width: 34px; height: 28px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: .875rem; }
+  .tag { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); background: #fff; }
+  .tag.rec { background: #1C1D1F; color: #fff; border-color: #1C1D1F; }
+  .meta p { font-size: .9375rem; color: var(--soft); margin-top: 6px; text-wrap: pretty; }
+  .hex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin-top: 10px; font-size: .8125rem; color: var(--soft); }
+  .hex div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hex i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); flex: none; }
+  .hex code { font-family: ui-monospace, Consolas, monospace; color: var(--ink); }
+  .note { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; max-width: 65ch; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>DN Global: pick your colours</h1>
+  <p class="intro">Each card is a tiny sample of your website in one colour set. <strong>Pick one and send me its number</strong>, for example “N1” or “7”. You can also say “N1 but with a blue button” and I'll adjust it. Fonts are not chosen yet, so only look at the colours.</p>
+
+  <h2>New colours made for DN Global</h2>
+  <p>Made from things in the AC world. My first choice is N1.</p>
+  <div class="grid" id="new"></div>
+
+  <h2>Ready themes</h2>
+  <p>General themes. ★ marks the two that suit an AC business best.</p>
+  <div class="grid" id="ready"></div>
+
+  <p class="note">Every colour set here passed a readability check (WCAG AA): normal text, grey text and button text are all easy to read. Prices show as [price] because we don't have the real ones yet.</p>
+</main>
+
+<script>
+const NEW = [
+  { n:"N1", name:"Frost & Copper", kind:"Light", rec:"My pick",
+    idea:"Cool white like an indoor AC unit, with copper like the pipes used in every installation. The copper buttons are easy to spot, and the light page is easy to read on a phone in bright sun.",
+    c:["#F2F4F5","#E4E9EC","#FFFFFF","#15222C","#4D5A64","#A5501D"], on:"#FFFFFF" },
+  { n:"N2", name:"Clear Sky", kind:"Light", rec:"Good fit",
+    idea:"Fresh, cool blue like clean cold air. Calm and familiar, a safe choice that people already link with AC.",
+    c:["#EEF4F8","#DDE8F0","#FFFFFF","#0E2233","#4A5E6E","#0B5F94"], on:"#FFFFFF" },
+  { n:"N3", name:"Night & Sun", kind:"Dark top, light below", rec:"Good fit",
+    idea:"Deep night blue for cool and calm, with a warm sun colour on the buttons: hot outside, cool inside. Bolder. The rest of the site would use light sections.",
+    c:["#0F1D2A","#162636","#1F3244","#EAF1F5","#A3B4C1","#F0A63C"], on:"#0F1D2A" },
+];
+const READY = [
+  { n:"1",  name:"Obsidian Champagne", kind:"Dark",  use:"Luxury, real estate, jewellery", c:["#0E0F11","#16181B","#1F2226","#EDE9E1","#A8A49B","#C9A96A"], on:"#0E0F11" },
+  { n:"2",  name:"Deep Sage",          kind:"Dark",  use:"Clinic, spa, wellness",          c:["#0F1614","#17201D","#202B27","#E9EFEA","#9DAAA3","#9DBFA5"], on:"#0F1614" },
+  { n:"3",  name:"Midnight Ice",       kind:"Dark",  use:"Studio, tech, finance",          c:["#0B1020","#121829","#1A2237","#E8ECF4","#9AA3B8","#8FB8DE"], on:"#0B1020" },
+  { n:"4",  name:"Espresso Clay",      kind:"Dark",  use:"Coffee, restaurant, craft",      c:["#15100D","#1E1713","#291F19","#F3EBE1","#B3A597","#D08A5E"], on:"#15100D" },
+  { n:"5",  name:"Oxblood Ivory",      kind:"Dark",  use:"Hotel, fashion, events",         c:["#170E11","#22161A","#2D1E23","#F2E9E4","#B7A5A5","#D4A59A"], on:"#170E11" },
+  { n:"6",  name:"Mist Forest",        kind:"Light", use:"Calm light sites",               c:["#EEF1EC","#E3E8E1","#FFFFFF","#1A1D1A","#55594F","#2F5D46"], on:"#FFFFFF" },
+  { n:"7",  name:"Porcelain Cobalt",   kind:"Light", use:"Dental, medical, legal, education", star:"Clean, cool and trustworthy. Fits people worried about fair prices and warranty.", c:["#F5F7FA","#E9EDF4","#FFFFFF","#141B2D","#4C566B","#2449A8"], on:"#FFFFFF" },
+  { n:"8",  name:"Workshop Yellow",    kind:"Bold",  use:"Plumber, builder, garage, repairs", star:"Loud and easy to spot. Made for repair businesses that people call in a hurry.", c:["#F4C430","#ECBA22","#FFD452","#17181A","#3A3724","#17181A"], on:"#F4C430" },
+  { n:"9",  name:"Plum Fig",           kind:"Light", use:"Bakery, sweets, beauty, florist", c:["#FAF5F8","#F1E7EE","#FFFFFF","#2A1626","#66505F","#8A2F6B"], on:"#FFFFFF" },
+  { n:"10", name:"Lagoon",             kind:"Dark",  use:"Travel, pool, diving, resort",   c:["#08191C","#0F2427","#173033","#E6F2F1","#97B0AF","#6FD0C2"], on:"#08191C" },
+  { n:"11", name:"Brick Court",        kind:"Bold",  use:"Restaurant, sports, clubs",      c:["#541818","#601E1E","#6C2525","#FBF1EC","#E0C2BA","#F3C969"], on:"#541818" },
+  { n:"12", name:"Sandstone Olive",    kind:"Light", use:"Farm, garden, interiors, organic", c:["#F0EEE6","#E5E2D6","#FBFAF6","#20210F","#57583F","#5C6118"], on:"#FFFFFF" },
+];
+const LABELS = ["Background","Surface","Raised","Text","Grey text","Accent"];
+
+function card(p, isNew) {
+  const [bg,sf,rs,tx,mu,ac] = p.c;
+  const tags = `<span class="tag">${p.kind}</span>` +
+    (p.rec ? `<span class="tag ${p.rec==="My pick"?"rec":""}">${p.rec==="My pick"?"★ My pick":p.rec}</span>` : "") +
+    (p.star ? `<span class="tag rec">★ Good fit</span>` : "");
+  const text = isNew ? p.idea : (p.star ? p.star : `Usually used for: ${p.use}.`);
+  return `
+  <article class="card" style="--bg:${bg};--sf:${sf};--rs:${rs};--tx:${tx};--mu:${mu};--ac:${ac};--on:${p.on}">
+    <div class="site" aria-hidden="true">
+      <div class="nav"><span class="brand">DN Global</span><span class="menu"><span>Services</span><span>New ACs</span><span>Contact</span></span></div>
+      <div class="hero">
+        <h3>AC sales, installation and repair</h3>
+        <p>Based in Colombo. We work across Sri Lanka.</p>
+        <div class="actions"><span class="btn">WhatsApp us</span><span class="call">Call [phone]</span></div>
+      </div>
+      <div class="blocks">
+        <div class="blk sf"><b>AC repair</b><span>From [price]</span></div>
+        <div class="blk rs"><b>AC service</b><span>From [price]</span></div>
+      </div>
+    </div>
+    <div class="strip" aria-hidden="true">${p.c.map((h,i)=>`<span style="background:${h}" title="${LABELS[i]} ${h}"></span>`).join("")}</div>
+    <div class="meta">
+      <h4><span class="num">${p.n}</span>${p.name}${tags}</h4>
+      <p>${text}</p>
+      <div class="hex">${p.c.map((h,i)=>`<div><i style="background:${h}"></i>${LABELS[i]} <code>${h}</code></div>`).join("")}</div>
+    </div>
+  </article>`;
+}
+document.getElementById("new").innerHTML = NEW.map(p=>card(p,true)).join("");
+document.getElementById("ready").innerHTML = READY.map(p=>card(p,false)).join("");
+</script>
+</body>
+</html>

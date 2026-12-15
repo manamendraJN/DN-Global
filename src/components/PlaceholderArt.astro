@@ -1,0 +1,30 @@
+---
+/**
+ * A labelled placeholder with a simple line drawing.
+ * Replace with a real photo when it arrives (same box size, add alt text).
+ */
+const art = {
+  new: `<rect x="40" y="32" width="160" height="52" rx="12"/><path d="M52 70h136"/><rect class="a" x="158" y="44" width="26" height="9" rx="2.5"/><path class="a" d="M76 98c-5 8 5 14 0 22M120 98c-5 8 5 14 0 22M164 98c-5 8 5 14 0 22"/><path class="a" d="M214 14l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/><path class="soft" d="M28 140h184"/>`,
+  install: `<path class="soft" d="M24 18v126"/><rect x="36" y="30" width="140" height="46" rx="11"/><path d="M48 64h116"/><path class="a" d="M176 46h18a8 8 0 0 1 8 8v86M176 56h8a8 8 0 0 1 8 8v76"/><rect x="48" y="104" width="100" height="18" rx="4"/><rect x="88" y="109" width="20" height="8" rx="4"/><circle class="a" cx="98" cy="113" r="1.8"/>`,
+  repair: `<rect x="30" y="30" width="150" height="48" rx="12"/><path d="M42 66h126"/><path class="a" d="M74 92c-6 9-6 15 0 15s6-6 0-15z"/><g transform="translate(188 98) rotate(45)"><path d="M-5 -13.08L-5 -4L5 -4L5 -13.08A14 14 0 0 1 5 13.08L5 56A5 5 0 0 1 -5 56L-5 13.08A14 14 0 0 1 -5 -13.08Z"/></g><path class="soft" d="M28 140h184"/>`,
+  service: `<rect x="40" y="22" width="160" height="48" rx="12"/><path d="M52 58h136"/><path class="a" d="M120 76v10M114 81l6 6 6-6"/><rect x="64" y="96" width="112" height="40" rx="5"/><path class="soft" d="M78 96v40M92 96v40M106 96v40M120 96v40M134 96v40M148 96v40M162 96v40"/><path class="a" d="M200 100l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>`,
+  showroom: `<path d="M30 52h180M36 52l10-20h148l10 20"/><path class="soft" d="M66 32l-6 20M93 32l-3 20M120 32v20M147 32l3 20M174 32l6 20"/><path d="M40 52v88h160V52"/><rect x="104" y="92" width="32" height="48" rx="2"/><rect class="a" x="52" y="68" width="40" height="13" rx="3"/><rect class="a" x="148" y="68" width="40" height="13" rx="3"/><path class="soft" d="M20 140h200"/>`,
+  map: `<path class="soft" d="M0 46h240M0 118h240M64 0v160M178 0v160M0 82h64M178 82h62"/><path class="soft" d="M0 150c70-18 140 6 240-26"/><path class="a" d="M120 104s-18-15-18-30a18 18 0 0 1 36 0c0 15-18 30-18 30z"/><circle class="a" cx="120" cy="74" r="6"/>`,
+  before: `<rect x="44" y="26" width="152" height="104" rx="8"/><path class="soft" d="M66 26v104M88 26v104M110 26v104M132 26v104M154 26v104M176 26v104M44 52h152M44 78h152M44 104h152"/><g class="dust"><circle cx="58" cy="40" r="3.2"/><circle cx="73" cy="64" r="2.4"/><circle cx="97" cy="45" r="3.6"/><circle cx="104" cy="90" r="2.6"/><circle cx="121" cy="66" r="3"/><circle cx="140" cy="38" r="2.2"/><circle cx="146" cy="96" r="3.4"/><circle cx="163" cy="70" r="2.6"/><circle cx="182" cy="44" r="3"/><circle cx="186" cy="114" r="2.4"/><circle cx="62" cy="116" r="2.8"/><circle cx="84" cy="102" r="2"/><circle cx="128" cy="118" r="2.6"/><circle cx="170" cy="90" r="2"/><circle cx="54" cy="84" r="2.2"/><circle cx="114" cy="30" r="2"/></g>`,
+  after: `<rect x="44" y="26" width="152" height="104" rx="8"/><path class="soft" d="M66 26v104M88 26v104M110 26v104M132 26v104M154 26v104M176 26v104M44 52h152M44 78h152M44 104h152"/><path class="a" d="M208 30l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5zM28 108l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/>`,
+} as const;
+
+export type ArtKind = keyof typeof art;
+
+interface Props {
+  kind: ArtKind;
+  label: string;
+  class?: string;
+}
+const { kind, label, class: cls } = Astro.props;
+---
+
+<div class:list={["ph", cls]}>
+  <svg viewBox="0 0 240 160" aria-hidden="true" set:html={art[kind]} />
+  <span class="ph-label">{label}</span>
+</div>

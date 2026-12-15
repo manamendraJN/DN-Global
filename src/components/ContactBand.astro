@@ -1,0 +1,48 @@
+---
+import Icon from "./Icon.astro";
+import { business, home } from "../content/site";
+import { telHref, waHref } from "../lib/links";
+
+interface Props {
+  title?: string;
+  text?: string;
+  waMessage?: string;
+}
+const { title = home.bandTitle, text = home.bandText, waMessage } = Astro.props;
+---
+
+<section class="band-section" aria-labelledby="band-title">
+  <div class="wrap">
+    <div class="band" data-reveal>
+      <div class="copy">
+        <h2 id="band-title">{title}</h2>
+        <p class="lede">{text}</p>
+        <div class="cta">
+          <a class="btn" href={waHref(waMessage)} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+        </div>
+      </div>
+      <div class="slats" aria-hidden="true"><span></span><span></span><span></span><span class="on"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band-section { padding-bottom: var(--section-y); }
+  .band {
+    position: relative; overflow: hidden; display: grid; gap: 32px; align-items: center;
+    background: var(--color-raised); border: 1px solid var(--color-line); border-radius: var(--radius-l);
+    padding: clamp(28px, 4vw, 56px);
+  }
+  @media (min-width: 900px) { .band { grid-template-columns: 1fr auto; } }
+  .lede { margin-top: 12px; }
+  .cta { margin-top: 28px; }
+  /* The louvre motif, closed: four slats, one lit */
+  .slats { display: none; gap: 6px; height: 180px; }
+  @media (min-width: 900px) { .slats { display: flex; } }
+  .slats span {
+    width: 40px; border-radius: 6px; background-color: var(--color-surface);
+    background-image: repeating-linear-gradient(180deg, rgb(14 34 51 / 0.05) 0 1px, transparent 1px 7px);
+  }
+  .slats .on { background-color: var(--color-accent); background-image: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.08) 0 1px, transparent 1px 7px); }
+</style>

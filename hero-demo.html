@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DN Global – hero demo (Louvre)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Tokens: N2 Clear Sky ---------- */
+  :root {
+    --bg: #EEF4F8; --surface: #DDE8F0; --surface-2: #D2E0EA; --raised: #FFFFFF;
+    --text: #0E2233; --muted: #4A5E6E; --accent: #0B5F94; --accent-hover: #094F7B; --on-accent: #FFFFFF;
+    --line: rgba(14, 34, 51, .12);
+    --font-head: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Public Sans", system-ui, sans-serif;
+    --h1: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    --body: clamp(1rem, .96rem + .2vw, 1.125rem);
+    --r-l: 20px; --r-m: 12px; --r-s: 8px;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --header-h: 68px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--text); font: 400 var(--body)/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  svg { display: block; flex: none; }
+  .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .container { max-width: 1280px; margin: 0 auto; padding-inline: 20px; }
+  @media (min-width: 768px) { .container { padding-inline: 48px; } }
+
+  /* ---------- Header ---------- */
+  .site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); }
+  .hdr { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-head); font-weight: 650; font-size: 1.25rem; letter-spacing: -.015em; }
+  .logo svg { width: 32px; height: 32px; }
+  .nav ul { display: flex; gap: 28px; list-style: none; padding: 0; }
+  .nav a { text-decoration: none; font-size: .9375rem; font-weight: 500; padding-block: 10px; }
+  .nav a:hover { color: var(--accent); }
+  .hdr-call { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; font-weight: 600; font-size: .9375rem; }
+  .menu-btn { display: none; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--raised); font: 600 .9375rem var(--font-body); color: var(--text); cursor: pointer; }
+  .mobile-nav { display: none; }
+  @media (max-width: 1023px) {
+    .nav, .hdr-call { display: none; }
+    .menu-btn { display: inline-flex; }
+    .mobile-nav:not([hidden]) { display: block; border-top: 1px solid var(--line); background: var(--bg); }
+    .mobile-nav ul { list-style: none; padding: 8px 0 16px; }
+    .mobile-nav a { display: block; padding: 12px 0; text-decoration: none; font-weight: 500; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; padding-block: 24px 64px; overflow: clip; }
+  .hero::before { /* soft cool light, like air from the unit */
+    content: ""; position: absolute; inset: -20% -10% auto auto; width: 70%; height: 90%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+  .hero-grid { position: relative; display: grid; gap: 40px; }
+  @media (min-width: 1024px) {
+    .hero { min-height: calc(100svh - var(--header-h)); display: flex; align-items: center; padding-block: 24px 48px; }
+    .hero > .container { width: 100%; }
+    .hero-grid { grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+  }
+  .hero h1 { font-family: var(--font-head); font-weight: 650; font-size: var(--h1); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; max-width: 13ch; }
+  .lede { margin-top: 20px; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: var(--r-s);
+    background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; transition: background-color .2s, transform .15s; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:active { transform: scale(.97); }
+  .call { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .call span { border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+  .call:hover span { border-color: var(--accent); }
+  .facts { list-style: none; padding: 24px 0 0; margin-top: 36px; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: .9375rem; color: var(--muted); max-width: 40ch; }
+  .facts li { display: flex; gap: 10px; align-items: flex-start; }
+  .facts .icon { margin-top: 2px; color: var(--accent); }
+
+  /* ---------- The louvre accordion ----------
+     Each slat is as wide as the open panel. Slats only move with transform;
+     the next slat covers the one before it, so text never reflows while moving. */
+  .unit { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-l); padding: 8px;
+    box-shadow: 0 1px 0 rgba(14,34,51,.04), 0 30px 60px -40px rgba(14,34,51,.35); }
+  .acc { --n: 4; --s: 76px; --g: 6px; --slot: calc(var(--s) + var(--g));
+    position: relative; height: clamp(440px, 64svh, 580px); container-type: size; overflow: hidden; border-radius: 14px; }
+  .slat { --step: clamp(0, var(--i) - var(--o), 1);
+    position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--g));
+    width: calc(100cqw + var(--g) - (var(--n) - 1) * var(--slot));
+    border-left: var(--g) solid var(--raised);
+    display: flex; background: var(--bg);
+    transform: translateX(calc(var(--i) * var(--slot) + var(--step) * (100cqw + var(--g) - var(--n) * var(--slot))));
+    transition: transform .42s var(--ease); }
+  .slat-h { flex: none; width: var(--s); display: flex; font: inherit; }
+  .slat-btn { all: unset; box-sizing: border-box; flex: 1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 22px 0 24px; color: var(--text); background-color: var(--surface);
+    background-image: repeating-linear-gradient(180deg, rgba(14,34,51,.05) 0 1px, transparent 1px 7px); /* coil fins */
+    transition: background-color .25s, color .25s; }
+  .slat-btn:hover { background-color: var(--surface-2); }
+  .slat-btn:focus-visible { outline: 2px solid var(--text); outline-offset: -6px; border-radius: 6px; }
+  .slat-btn .icon { width: 24px; height: 24px; }
+  .slat-label { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-head); font-weight: 600; font-size: 1.0625rem; letter-spacing: -.005em; white-space: nowrap; }
+  .chev { display: none; }
+  .is-open .slat-btn { background-color: var(--accent); color: var(--on-accent); background-image: repeating-linear-gradient(180deg, rgba(255,255,255,.07) 0 1px, transparent 1px 7px); cursor: default; }
+  .is-open .slat-btn:focus-visible { outline-color: #fff; }
+
+  .slat-body { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px; opacity: 0; transition: opacity .18s; }
+  .is-open .slat-body { opacity: 1; transition: opacity .35s .12s; }
+  .ph { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; padding: 16px 12px 34px; overflow: hidden; border-radius: 10px; background: var(--surface); border: 1px dashed rgba(74,94,110,.4); }
+  .ph svg { width: min(78%, 330px); height: auto; max-height: 100%; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ph svg .a { stroke: var(--accent); }
+  .ph svg .soft { opacity: .45; }
+  .ph-label { position: absolute; left: 12px; bottom: 10px; right: 12px; font-size: .8125rem; color: var(--muted); }
+  .info { background: var(--raised); border-radius: var(--r-m); padding: 18px 20px 20px; }
+  .info .info-title { color: var(--text); margin: 0; font-family: var(--font-head); font-weight: 650; font-size: 1.375rem; line-height: 1.2; letter-spacing: -.015em; }
+  .info p { color: var(--muted); font-size: .9375rem; margin-top: 4px; text-wrap: pretty; }
+  .info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .price { font-weight: 600; font-size: .9375rem; }
+  .btn-sm { height: 44px; padding: 0 16px; font-size: .9375rem; }
+
+  /* Phones: slats become rows that slide down */
+  @media (max-width: 719px) {
+    .acc { --s: 60px; --open: 440px; height: calc(var(--open) + (var(--n) - 1) * var(--slot)); }
+    .slat { left: 0; right: 0; top: calc(-1 * var(--g)); bottom: auto; width: auto;
+      height: calc(100cqh + var(--g) - (var(--n) - 1) * var(--slot));
+      border-left: 0; border-top: var(--g) solid var(--raised); flex-direction: column;
+      transform: translateY(calc(var(--i) * var(--slot) + var(--step) * (100cqh + var(--g) - var(--n) * var(--slot)))); }
+    .slat-h { width: auto; height: var(--s); }
+    .slat-btn { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 18px; }
+    .slat-label { writing-mode: horizontal-tb; transform: none; }
+    .chev { display: block; margin-left: auto; transition: transform .3s var(--ease); }
+    .is-open .chev { transform: rotate(180deg); }
+    .info .info-title { display: none; }
+    .info p { margin-top: 0; }
+    .info-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .ph { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slat, .slat-body, .is-open .slat-body, .chev { transition: none; }
+  }
+
+  /* ---------- Phone bar ---------- */
+  .bar { display: none; }
+  @media (max-width: 1023px) {
+    body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .bar { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; position: fixed; inset: auto 0 0 0; z-index: 30;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--raised); border-top: 1px solid var(--line); }
+    .bar a { height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-s); font-weight: 600; text-decoration: none; }
+    .bar .bar-call { border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Reusable icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.2a8.5 8.5 0 1 1 15.5-4.7z"/><path d="M9.3 8.2c.3-.3.7-.3.9 0l1.1 1.5c.2.3.1.7-.1.9l-.6.5a6.2 6.2 0 0 0 2.7 2.7l.5-.6c.2-.3.6-.3.9-.1l1.5 1.1c.3.2.3.6 0 .9-.6.7-1.6 1-2.5.7a8.3 8.3 0 0 1-4.8-4.8c-.3-.9 0-1.9.4-2.8z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11.5 11.5 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="8.5" rx="2.5"/><path d="M6 10.5h12M8 17v2.5M12 17v3.5M16 17v2.5"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="14" height="7" rx="2"/><path d="M5 9h9M16.5 7h2a2.5 2.5 0 0 1 2.5 2.5V21M4 17.5h10"/></symbol>
+  <symbol id="i-repair" viewBox="0 0 24 24"><path d="M14.5 4.2a4.5 4.5 0 0 0-4.7 6L4 16a2 2 0 0 0 2.8 2.8l5.8-5.8a4.5 4.5 0 0 0 6-4.7l-2.8 2.8-2.6-.6-.6-2.6z"/></symbol>
+  <symbol id="i-service" viewBox="0 0 24 24"><rect x="2.5" y="9" width="14" height="11" rx="1.5"/><path d="M6 9v11M9.5 9v11M13 9v11M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="container hdr">
+    <a class="logo" href="#" aria-label="DN Global, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B5F94"/><rect x="6.5" y="8" width="19" height="9" rx="2.5" fill="#fff"/><path d="M9.5 14h13" stroke="#0B5F94" stroke-width="1.6" stroke-linecap="round"/><path d="M11 21v3M16 21v4.5M21 21v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      DN Global
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="#">New ACs</a></li>
+        <li><a href="#">Installation</a></li>
+        <li><a href="#">Repair</a></li>
+        <li><a href="#">Service</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="hdr-call" href="#call"><svg class="icon"><use href="#i-phone"/></svg>[phone]</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg>Menu</button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main" hidden>
+    <ul class="container">
+      <li><a href="#">New ACs</a></li>
+      <li><a href="#">Installation</a></li>
+      <li><a href="#">Repair</a></li>
+      <li><a href="#">Service</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1 id="hero-title">Air conditioning, from sale to service</h1>
+        <p class="lede">New ACs, installation, repair and service. Showroom in Colombo, working across Sri Lanka.</p>
+        <div class="cta">
+          <a class="btn" href="https://wa.me/?text=Hi%20DN%20Global%2C%20I%20need%20help%20with%20an%20AC." target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-wa"/></svg>WhatsApp us
+          </a>
+          <a class="call" href="#call"><svg class="icon"><use href="#i-phone"/></svg><span>Call [phone]</span></a>
+        </div>
+        <ul class="facts">
+          <li><svg class="icon"><use href="#i-pin"/></svg>Showroom: [address], Colombo</li>
+          <li><svg class="icon"><use href="#i-clock"/></svg>Open [days and hours]</li>
+        </ul>
+      </div>
+
+      <div class="unit">
+        <div class="acc" data-acc style="--o: 2" role="group" aria-label="Our services">
+
+          <!-- 1. New ACs -->
+          <div class="slat" style="--i: 0">
+            <h2 class="slat-h"><button class="slat-btn" type="button" id="acc-b0" aria-expanded="false" aria-controls="acc-p0">
+              <svg class="icon" aria-hidden="true"><use href="#i-new"/></svg><span class="slat-label">New ACs</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button></h2>
+            <div class="slat-body" id="acc-p0" role="region" aria-labelledby="acc-b0" inert>
+              <div class="ph">
+                <svg viewBox="0 0 240 160" aria-hidden="true">
+                  <rect x="40" y="32" width="160" height="52" rx="12"/><path d="M52 70h136"/>
+                  <rect class="a" x="158" y="44" width="26" height="9" rx="2.5"/>
+                  <path class="a" d="M76 98c-5 8 5 14 0 22M120 98c-5 8 5 14 0 22M164 98c-5 8 5 14 0 22"/>
+                  <path class="a" d="M214 14l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+                  <path class="soft" d="M28 140h184"/>
+                </svg>
+                <span class="ph-label">[Photo: new ACs in the showroom]</span>
+              </div>
+              <div class="info">
+                <p class="info-title" aria-hidden="true">New ACs</p>
+                <p>New ACs for homes, offices, shops and hotels. Ask us which size suits your room.</p>
+                <div class="info-row"><span class="price">From [price]</span>
+                  <a class="btn btn-sm" href="https://wa.me/?text=Hi%20DN%20Global%2C%20I%27d%20like%20to%20ask%20about%20buying%20a%20new%20AC." target="_blank" rel="noopener"><svg class="icon"><use href="#i-wa"/></svg>Ask about new ACs</a></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Installation -->
+          <div class="slat" style="--i: 1">
+            <h2 class="slat-h"><button class="slat-btn" type="button" id="acc-b1" aria-expanded="false" aria-controls="acc-p1">
+              <svg class="icon" aria-hidden="true"><use href="#i-install"/></svg><span class="slat-label">Installation</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button></h2>
+            <div class="slat-body" id="acc-p1" role="region" aria-labelledby="acc-b1" inert>
+              <div class="ph">
+                <svg viewBox="0 0 240 160" aria-hidden="true">
+                  <path class="soft" d="M24 18v126"/>
+                  <rect x="36" y="30" width="140" height="46" rx="11"/><path d="M48 64h116"/>
+                  <path class="a" d="M176 46h18a8 8 0 0 1 8 8v86M176 56h8a8 8 0 0 1 8 8v76"/>
+                  <rect x="48" y="104" width="100" height="18" rx="4"/><rect x="88" y="109" width="20" height="8" rx="4"/><circle class="a" cx="98" cy="113" r="1.8"/>
+                </svg>
+                <span class="ph-label">[Photo: technician installing an AC]</span>
+              </div>
+              <div class="info">
+                <p class="info-title" aria-hidden="true">AC installation</p>
+                <p>We install your AC at your home, office, shop or hotel.</p>
+                <div class="info-row"><span class="price">From [price]</span>
+                  <a class="btn btn-sm" href="https://wa.me/?text=Hi%20DN%20Global%2C%20I%20need%20an%20AC%20installed." target="_blank" rel="noopener"><svg class="icon"><use href="#i-wa"/></svg>Ask about installation</a></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Repair (open by default) -->
+          <div class="slat is-open" style="--i: 2">
+            <h2 class="slat-h"><button class="slat-btn" type="button" id="acc-b2" aria-expanded="true" aria-controls="acc-p2">
+              <svg class="icon" aria-hidden="true"><use href="#i-repair"/></svg><span class="slat-label">AC repair</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button></h2>
+            <div class="slat-body" id="acc-p2" role="region" aria-labelledby="acc-b2">
+              <div class="ph">
+                <svg viewBox="0 0 240 160" aria-hidden="true">
+                  <rect x="30" y="30" width="150" height="48" rx="12"/><path d="M42 66h126"/>
+                  <path class="a" d="M74 92c-6 9-6 15 0 15s6-6 0-15z"/>
+                  <g transform="translate(188 98) rotate(45)"><path d="M-5 -13.08L-5 -4L5 -4L5 -13.08A14 14 0 0 1 5 13.08L5 56A5 5 0 0 1 -5 56L-5 13.08A14 14 0 0 1 -5 -13.08Z"/></g>
+                  <path class="soft" d="M28 140h184"/>
+                </svg>
+                <span class="ph-label">[Photo: technician repairing an AC]</span>
+              </div>
+              <div class="info">
+                <p class="info-title" aria-hidden="true">AC repair</p>
+                <p>Not cooling, leaking or making a noise? Tell us what's wrong.</p>
+                <div class="info-row"><span class="price">From [price]</span>
+                  <a class="btn btn-sm" href="https://wa.me/?text=Hi%20DN%20Global%2C%20my%20AC%20needs%20a%20repair." target="_blank" rel="noopener"><svg class="icon"><use href="#i-wa"/></svg>Ask about a repair</a></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Service -->
+          <div class="slat" style="--i: 3">
+            <h2 class="slat-h"><button class="slat-btn" type="button" id="acc-b3" aria-expanded="false" aria-controls="acc-p3">
+              <svg class="icon" aria-hidden="true"><use href="#i-service"/></svg><span class="slat-label">AC service</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button></h2>
+            <div class="slat-body" id="acc-p3" role="region" aria-labelledby="acc-b3" inert>
+              <div class="ph">
+                <svg viewBox="0 0 240 160" aria-hidden="true">
+                  <rect x="40" y="22" width="160" height="48" rx="12"/><path d="M52 58h136"/>
+                  <path class="a" d="M120 76v10M114 81l6 6 6-6"/>
+                  <rect x="64" y="96" width="112" height="40" rx="5"/>
+                  <path class="soft" d="M78 96v40M92 96v40M106 96v40M120 96v40M134 96v40M148 96v40M162 96v40"/>
+                  <path class="a" d="M200 100l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+                </svg>
+                <span class="ph-label">[Photo: technician servicing an AC]</span>
+              </div>
+              <div class="info">
+                <p class="info-title" aria-hidden="true">AC service</p>
+                <p>Regular cleaning and check-ups for your AC.</p>
+                <div class="info-row"><span class="price">From [price]</span>
+                  <a class="btn btn-sm" href="https://wa.me/?text=Hi%20DN%20Global%2C%20I%27d%20like%20to%20book%20an%20AC%20service." target="_blank" rel="noopener"><svg class="icon"><use href="#i-wa"/></svg>Book a service</a></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bar" aria-label="Quick contact">
+  <a class="bar-call" href="#call"><svg class="icon"><use href="#i-phone"/></svg>Call</a>
+  <a class="btn" href="https://wa.me/?text=Hi%20DN%20Global%2C%20I%20need%20help%20with%20an%20AC." target="_blank" rel="noopener"><svg class="icon"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+(() => {
+  // Louvre accordion: one slat open at a time. Click, tap, keys, or short hover on a computer.
+  const acc = document.querySelector("[data-acc]");
+  if (!acc) return;
+  const slats = [...acc.querySelectorAll(".slat")];
+  const btns = slats.map(s => s.querySelector(".slat-btn"));
+  let open = Number(getComputedStyle(acc).getPropertyValue("--o")) || 0;
+
+  function setOpen(i) {
+    if (i === open) return;
+    open = i;
+    acc.style.setProperty("--o", i);
+    slats.forEach((s, k) => {
+      const on = k === i;
+      s.classList.toggle("is-open", on);
+      btns[k].setAttribute("aria-expanded", String(on));
+      s.querySelector(".slat-body").inert = !on;
+    });
+  }
+
+  const fineHover = matchMedia("(hover: hover) and (pointer: fine)");
+  let timer;
+  slats.forEach((s, i) => {
+    btns[i].addEventListener("click", () => setOpen(i));
+    s.addEventListener("pointerenter", () => {
+      if (!fineHover.matches || i === open) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setOpen(i), 160);
+    });
+    s.addEventListener("pointerleave", () => clearTimeout(timer));
+  });
+
+  // Arrow keys move between slat buttons; Enter or Space opens.
+  acc.addEventListener("keydown", e => {
+    const k = btns.indexOf(document.activeElement);
+    if (k < 0) return;
+    const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    let next = null;
+    if (e.key in map) next = (k + map[e.key] + btns.length) % btns.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = btns.length - 1;
+    if (next !== null) { e.preventDefault(); btns[next].focus(); }
+  });
+
+  // Phone menu
+  const mb = document.querySelector(".menu-btn"), mn = document.getElementById("mobile-nav");
+  mb?.addEventListener("click", () => {
+    const on = mb.getAttribute("aria-expanded") !== "true";
+    mb.setAttribute("aria-expanded", String(on));
+    mn.hidden = !on;
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && mb?.getAttribute("aria-expanded") === "true") { mb.click(); mb.focus(); }
+  });
+})();
+</script>
+</body>
+</html>

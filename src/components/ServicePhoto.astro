@@ -1,0 +1,42 @@
+---
+/**
+ * A service photo that fills its box and is cropped to fit.
+ * Serves small AVIF/WebP files sized for the screen. Photo and alt text come from src/content/site.ts
+ */
+import { Picture } from "astro:assets";
+import type { Photo } from "../content/site";
+
+interface Props {
+  photo: Photo;
+  /** How wide the photo shows on screen, so the browser picks the right file */
+  sizes: string;
+  /** Load straight away (only for a photo on the first screen) */
+  eager?: boolean;
+  class?: string;
+}
+const { photo, sizes, eager = false, class: cls } = Astro.props;
+---
+
+<div class:list={["photo", cls]} style={`--focus: ${photo.focus}; --focus-phone: ${photo.focusPhone ?? photo.focus}`}>
+  <Picture
+    src={photo.src}
+    alt={photo.alt}
+    widths={[320, 480, 640, 800, 1120]}
+    sizes={sizes}
+    formats={["avif", "webp"]}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : "auto"}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .photo { position: relative; overflow: hidden; border-radius: 10px; background: var(--color-surface); }
+  .photo :global(img) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: var(--focus);
+  }
+  @media (max-width: 719px) {
+    .photo :global(img) { object-position: var(--focus-phone); }
+  }
+</style>

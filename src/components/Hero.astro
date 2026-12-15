@@ -1,0 +1,39 @@
+---
+import Icon from "./Icon.astro";
+import ServiceAccordion from "./ServiceAccordion.astro";
+import { business } from "../content/site";
+import { telHref, waHref } from "../lib/links";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="text">
+      <h1 id="hero-title">{business.tagline}</h1>
+      <p class="lede">{business.summary}</p>
+      <div class="cta">
+        <a class="btn" href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
+        <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+      </div>
+      <ul class="facts">
+        <li><Icon name="pin" />Showroom: {business.street}, {business.city}</li>
+        <li><Icon name="clock" />Open {business.hoursShort}</li>
+      </ul>
+    </div>
+    <ServiceAccordion open={0} />
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; padding-block: 24px 64px; overflow: clip; }
+  .grid { position: relative; display: grid; gap: 40px; }
+  @media (min-width: 1024px) {
+    .hero { padding-block: 32px 8px; }
+    .grid { grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+  }
+  h1 { max-width: 13ch; }
+  .lede { margin-top: 20px; max-width: 40ch; }
+  .cta { margin-top: 32px; }
+  .facts { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--color-line); display: grid; gap: 10px; font-size: 0.9375rem; color: var(--color-muted); max-width: 40ch; }
+  .facts li { display: flex; gap: 10px; align-items: flex-start; }
+  .facts :global(.icon) { margin-top: 2px; color: var(--color-accent); }
+</style>

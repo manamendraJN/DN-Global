@@ -1,0 +1,141 @@
+---
+/** Shared layout for the four service pages. Text comes from src/content/site.ts */
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import ServicePhoto from "./ServicePhoto.astro";
+import ContactBand from "./ContactBand.astro";
+import { business, getService, services, type ServiceKey } from "../content/site";
+import { telHref, waHref } from "../lib/links";
+
+interface Props {
+  service: ServiceKey;
+}
+const s = getService(Astro.props.service);
+const others = services.filter((o) => o.key !== s.key);
+const isList = s.key === "repair"; // symptoms read better as a checklist
+---
+
+<Base title={s.seo.title} description={s.seo.description} waMessage={s.wa}>
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="wrap grid">
+      <div class="text">
+        <a class="crumb" href="/">Home</a>
+        <h1 id="page-title">{s.page.h1}</h1>
+        <p class="lede">{s.page.intro}</p>
+        <div class="cta">
+          <a class="btn" href={waHref(s.wa)} target="_blank" rel="noopener"><Icon name="wa" />{s.cta}</a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+        </div>
+        <p class="price-chip"><span>Price</span>{s.price}</p>
+      </div>
+      <ServicePhoto photo={s.photo} class="hero-ph" eager sizes="(min-width: 1280px) 560px, (min-width: 1024px) calc(50vw - 80px), (min-width: 768px) calc(100vw - 96px), calc(100vw - 40px)" />
+    </div>
+  </section>
+
+  <section class="section list-section" aria-labelledby="list-title">
+    <div class="wrap grid-2">
+      <h2 id="list-title">{s.page.listTitle}</h2>
+      <div>
+        <ul class:list={["points", { checks: isList }]}>
+          {s.page.list.map((item, i) => <li data-reveal style={`--d: ${i}`}><Icon name={isList ? "check" : "arrow"} />{item}</li>)}
+        </ul>
+        <p class="note">{s.page.listNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <slot />
+
+  <section class="section steps-section" aria-labelledby="steps-title">
+    <div class="wrap grid-2">
+      <div>
+        <h2 id="steps-title">How it works</h2>
+        <ol class="steps">
+          {
+            s.page.steps.map(([title, text], i) => (
+              <li data-reveal style={`--d: ${i}`}>
+                <span class="num" aria-hidden="true">{i + 1}</span>
+                <div><h3>{title}</h3><p>{text}</p></div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <aside class="price-card" aria-labelledby="price-title" data-reveal>
+        <h2 id="price-title" class="price-h">Price</h2>
+        <p class="price-big">{s.price}</p>
+        <p class="price-note">{s.priceNote}</p>
+        <a class="btn" href={waHref(s.wa)} target="_blank" rel="noopener"><Icon name="wa" />{s.cta}</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="others" aria-labelledby="others-title">
+    <div class="wrap">
+      <h2 id="others-title" class="others-h">Other services</h2>
+      <ul class="others-list">
+        {
+          others.map((o) => (
+            <li>
+              <a href={o.href}>
+                <span class="o-icon"><Icon name={o.key} size={22} /></span>
+                <span class="o-text"><strong>{o.name}</strong><span>{o.line}</span></span>
+                <Icon name="arrow" size={18} class="o-go" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <ContactBand waMessage={s.wa} />
+</Base>
+
+<style>
+  .page-hero { padding-block: 24px var(--section-y); }
+  .grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 6fr 6fr; gap: 64px; } }
+  .crumb { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 0.9375rem; color: var(--color-muted); text-decoration: none; }
+  .crumb::after { content: "/"; margin-left: 10px; opacity: 0.5; }
+  .crumb:hover { color: var(--color-accent); }
+  h1 { max-width: 16ch; }
+  .lede { margin-top: 20px; }
+  .cta { margin-top: 32px; }
+  .price-chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 8px 14px; border-radius: 99px; background: var(--color-raised); border: 1px solid var(--color-line); font-weight: 600; font-size: 0.9375rem; }
+  .price-chip span { color: var(--color-muted); font-weight: 400; }
+  .grid :global(.hero-ph) { aspect-ratio: 4 / 3; border-radius: var(--radius-l); }
+
+  .list-section { background: var(--color-raised); }
+  .grid-2 { display: grid; gap: 32px; }
+  @media (min-width: 1024px) { .grid-2 { grid-template-columns: 5fr 7fr; gap: 56px; } }
+  .points { display: grid; gap: 0; border-top: 1px solid var(--color-line); }
+  .points li { display: flex; gap: 14px; align-items: flex-start; padding-block: 18px; border-bottom: 1px solid var(--color-line); }
+  .points li :global(.icon) { margin-top: 4px; color: var(--color-accent); }
+  .checks { grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .checks { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+  .note { margin-top: 24px; color: var(--color-muted); }
+
+  .steps { margin-top: 32px; display: grid; gap: 24px; }
+  .steps li { display: flex; gap: 20px; align-items: flex-start; }
+  .num { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface); color: var(--color-accent); font-family: var(--font-head); font-weight: 650; font-size: 1.125rem; }
+  .steps h3 { font-size: 1.25rem; }
+  .steps p { margin-top: 4px; color: var(--color-muted); }
+  .price-card { align-self: start; background: var(--color-raised); border: 1px solid var(--color-line); border-radius: var(--radius-l); padding: 32px; display: grid; gap: 8px; justify-items: start; }
+  @media (min-width: 1024px) { .price-card { margin-top: 72px; } }
+  .price-h { font-size: 1rem; font-family: var(--font-body); font-weight: 600; letter-spacing: 0; color: var(--color-muted); }
+  .price-big { font-family: var(--font-head); font-weight: 650; font-size: var(--text-h2); line-height: 1.1; letter-spacing: -0.02em; }
+  .price-note { color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 16px; }
+
+  .others { padding-bottom: var(--section-y); }
+  .others-h { font-size: var(--text-h3); margin-bottom: 20px; }
+  .others-list { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .others-list { grid-template-columns: repeat(3, 1fr); } }
+  .others-list a { display: flex; gap: 14px; align-items: center; height: 100%; padding: 18px; border-radius: var(--radius-m); background: var(--color-raised); border: 1px solid var(--color-line); text-decoration: none; transition: border-color 0.2s; }
+  .others-list a:hover { border-color: var(--color-accent); }
+  .o-icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--color-surface); color: var(--color-accent); }
+  .o-text { display: grid; gap: 2px; font-size: 0.9375rem; }
+  .o-text span { color: var(--color-muted); font-size: 0.875rem; }
+  .others-list :global(.o-go) { margin-left: auto; color: var(--color-accent); transition: transform 0.25s var(--ease-soft); }
+  .others-list a:hover :global(.o-go) { transform: translateX(4px); }
+</style>

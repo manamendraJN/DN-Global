@@ -1,0 +1,80 @@
+---
+import Icon from "./Icon.astro";
+import { business, home, isReal } from "../content/site";
+import { waHref } from "../lib/links";
+
+interface Props {
+  /** Heading level and text can change on the contact page */
+  title?: string;
+  intro?: string;
+  id?: string;
+}
+const { title = home.showroomTitle, intro = home.showroomIntro, id = "showroom" } = Astro.props;
+const headingId = `${id}-title`;
+const mapQuery = `${business.street}, ${business.city} ${business.postalCode}, ${business.country}`;
+---
+
+<section class="section showroom" id={id} aria-labelledby={headingId}>
+  <div class="wrap grid">
+    <div class="info" data-reveal>
+      <h2 id={headingId}>{title}</h2>
+      <p class="lede">{intro}</p>
+      <dl>
+        <div>
+          <dt><Icon name="pin" />Address</dt>
+          <dd>{business.street}, {business.city} {business.postalCode}, {business.country}</dd>
+        </div>
+        <div>
+          <dt><Icon name="clock" />Opening hours</dt>
+          <dd>
+            <table>
+              <tbody>
+                {business.hours.map((h) => <tr><th scope="row">{h.days}</th><td>{h.time}</td></tr>)}
+              </tbody>
+            </table>
+          </dd>
+        </div>
+        <div>
+          <dt><Icon name="globe" />Where we work</dt>
+          <dd>Across Sri Lanka</dd>
+        </div>
+      </dl>
+      <div class="cta">
+        {
+          isReal(business.mapUrl) ? (
+            <a class="btn" href={business.mapUrl} target="_blank" rel="noopener"><Icon name="pin" />Get directions</a>
+          ) : (
+            <span class="btn btn-placeholder" aria-disabled="true"><Icon name="pin" />Get directions {business.mapUrl}</span>
+          )
+        }
+        <a class="link-call" href={waHref("Hi DN Global, I'd like to visit your showroom.")} target="_blank" rel="noopener"><Icon name="wa" /><span>Ask on WhatsApp</span></a>
+      </div>
+    </div>
+    <div class="map">
+      <iframe
+        src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`}
+        title={`Map showing the ${business.name} showroom`}
+        width="800"
+        height="600"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 5fr 7fr; gap: 56px; } }
+  .lede { margin-top: 16px; }
+  dl { margin-top: 32px; display: grid; gap: 20px; }
+  dl > div { display: grid; gap: 4px; padding-bottom: 20px; border-bottom: 1px solid var(--color-line); }
+  dt { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9375rem; }
+  dt :global(.icon) { color: var(--color-accent); }
+  dd { padding-left: 30px; color: var(--color-muted); }
+  table { border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; padding-right: 24px; }
+  .cta { margin-top: 32px; }
+  .map { aspect-ratio: 4 / 3; border-radius: var(--radius-l); overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-line); }
+  .map iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>

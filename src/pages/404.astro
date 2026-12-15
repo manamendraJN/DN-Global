@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { services } from "../content/site";
+import { waHref } from "../lib/links";
+---
+
+<Base title="Page not found | DN Global" description="This page doesn't exist. Find DN Global's AC services or contact us.">
+  <section class="section">
+    <div class="wrap">
+      <h1>We can't find that page</h1>
+      <p class="lede">It may have moved. Try one of these, or send us a WhatsApp message.</p>
+      <ul class="links">
+        <li><a class="text-link" href="/">Home</a></li>
+        {services.map((s) => <li><a class="text-link" href={s.href}>{s.name}</a></li>)}
+        <li><a class="text-link" href="/contact/">Contact</a></li>
+      </ul>
+      <a class="btn" href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lede { margin-top: 16px; }
+  .links { margin: 28px 0 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .links a { display: inline-flex; min-height: 44px; align-items: center; }
+</style>

@@ -1,0 +1,47 @@
+---
+import ServicePage from "../components/ServicePage.astro";
+import PlaceholderArt from "../components/PlaceholderArt.astro";
+import Icon from "../components/Icon.astro";
+import { products, getService } from "../content/site";
+import { waHref } from "../lib/links";
+
+const s = getService("new");
+---
+
+<ServicePage service="new">
+  <section class="section" aria-labelledby="range-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="range-title">ACs we sell</h2>
+        <p class="lede">[One line about the AC types and brands you sell]</p>
+      </div>
+      <ul class="cards">
+        {
+          products.map((p, i) => (
+            <li class="card" data-reveal style={`--d: ${i}`}>
+              <PlaceholderArt kind="new" label="[Photo of this AC]" />
+              <div class="card-body">
+                <h3>{p.type}</h3>
+                <p>{p.detail}</p>
+                <p class="price">{p.price}</p>
+                <a class="btn btn-sm" href={waHref(s.wa)} target="_blank" rel="noopener"><Icon name="wa" />Ask about this AC</a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</ServicePage>
+
+<style>
+  .head { display: grid; gap: 12px; margin-bottom: 32px; }
+  .cards { display: grid; gap: 16px; }
+  @media (min-width: 768px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  .card { background: var(--color-raised); border: 1px solid var(--color-line); border-radius: var(--radius-l); padding: 12px; display: flex; flex-direction: column; }
+  .card :global(.ph) { aspect-ratio: 4 / 3; }
+  .card-body { padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; flex: 1; }
+  .card-body p { color: var(--color-muted); font-size: 0.9375rem; }
+  .card-body .price { color: var(--color-ink); font-weight: 600; margin-bottom: 10px; }
+  .card-body :global(.btn) { margin-top: auto; }
+</style>

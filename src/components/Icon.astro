@@ -1,0 +1,32 @@
+---
+const icons = {
+  wa: '<path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.2a8.5 8.5 0 1 1 15.5-4.7z"/><path d="M9.3 8.2c.3-.3.7-.3.9 0l1.1 1.5c.2.3.1.7-.1.9l-.6.5a6.2 6.2 0 0 0 2.7 2.7l.5-.6c.2-.3.6-.3.9-.1l1.5 1.1c.3.2.3.6 0 .9-.6.7-1.6 1-2.5.7a8.3 8.3 0 0 1-4.8-4.8c-.3-.9 0-1.9.4-2.8z"/>',
+  phone: '<path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11.5 11.5 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
+  new: '<rect x="3" y="5" width="18" height="8.5" rx="2.5"/><path d="M6 10.5h12M8 17v2.5M12 17v3.5M16 17v2.5"/>',
+  install: '<rect x="2.5" y="4.5" width="14" height="7" rx="2"/><path d="M5 9h9M16.5 7h2a2.5 2.5 0 0 1 2.5 2.5V21M4 17.5h10"/>',
+  repair: '<path d="M14.5 4.2a4.5 4.5 0 0 0-4.7 6L4 16a2 2 0 0 0 2.8 2.8l5.8-5.8a4.5 4.5 0 0 0 6-4.7l-2.8 2.8-2.6-.6-.6-2.6z"/>',
+  service: '<rect x="2.5" y="9" width="14" height="11" rx="1.5"/><path d="M6 9v11M9.5 9v11M13 9v11M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 20, class: cls } = Astro.props;
+---
+
+<svg class:list={["icon", cls]} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={icons[name]} />

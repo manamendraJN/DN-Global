@@ -1,0 +1,107 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PhoneBar from "../components/PhoneBar.astro";
+import { business, services, isReal } from "../content/site";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Message typed into WhatsApp from the phone bar on this page */
+  waMessage?: string;
+}
+const { title, description, waMessage } = Astro.props;
+
+const site = Astro.site;
+const canonical = site ? new URL(Astro.url.pathname, site).href : undefined;
+const ogImage = site ? new URL("/og-image.png", site).href : "/og-image.png";
+
+// Structured data for Google. Only real details are included; [placeholders] are left out.
+const jsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "HVACBusiness",
+  name: business.name,
+  legalName: business.legalName,
+  description: business.summary,
+  areaServed: { "@type": "Country", name: business.country },
+  address: {
+    "@type": "PostalAddress",
+    ...(isReal(business.street) ? { streetAddress: business.street } : {}),
+    addressLocality: business.city,
+    postalCode: business.postalCode,
+    addressCountry: business.countryCode,
+  },
+  makesOffer: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name } })),
+};
+if (site) {
+  jsonLd.url = site.href;
+  jsonLd.logo = new URL("/apple-touch-icon.png", site).href;
+}
+if (isReal(business.phone)) jsonLd.telephone = business.phone;
+if (isReal(business.email)) jsonLd.email = business.email;
+if (isReal(business.mapUrl)) jsonLd.hasMap = business.mapUrl;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#EEF4F8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-bricolage" preload />
+    <Font cssVariable="--font-public-sans" preload />
+
+    <script is:inline>
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window)
+        document.documentElement.classList.add("reveal-on");
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <PhoneBar waMessage={waMessage} />
+
+    <script>
+      // Quiet reveals: content is visible by default; this only adds a soft fade when motion is allowed.
+      const root = document.documentElement;
+      if (root.classList.contains("reveal-on")) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+        );
+        document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

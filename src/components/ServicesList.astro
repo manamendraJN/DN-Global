@@ -1,0 +1,57 @@
+---
+import Icon from "./Icon.astro";
+import { home, services } from "../content/site";
+import { waHref } from "../lib/links";
+---
+
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="services-title">{home.servicesTitle}</h2>
+      <p class="lede">{home.servicesIntro}</p>
+    </div>
+    <ul class="rows">
+      {
+        services.map((s, i) => (
+          <li data-reveal style={`--d: ${i}`}>
+            <a class="row" href={s.href}>
+              <span class="row-icon"><Icon name={s.key} size={24} /></span>
+              <h3 class="row-name">{s.name}</h3>
+              <span class="row-line">{s.line}</span>
+              <span class="row-price">{s.price}</span>
+              <span class="row-go">Details<Icon name="arrow" size={18} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">
+      Not sure what you need? <a class="text-link" href={waHref()} target="_blank" rel="noopener">Send us a WhatsApp message</a> and tell us about your AC.
+    </p>
+  </div>
+</section>
+
+<style>
+  .head { display: grid; gap: 12px; margin-bottom: 40px; }
+  @media (min-width: 1024px) { .head { grid-template-columns: 5fr 7fr; gap: 56px; align-items: end; } }
+  .rows { border-top: 1px solid var(--color-line); }
+  .rows li { border-bottom: 1px solid var(--color-line); }
+  .row {
+    display: grid; grid-template-columns: 48px 1fr auto; grid-template-areas: "icon name go" ". line line" ". price price";
+    gap: 4px 16px; align-items: center; padding: 22px 8px; text-decoration: none; border-radius: var(--radius-m);
+    transition: background-color 0.25s;
+  }
+  .row:hover { background: var(--color-raised); }
+  .row-icon { grid-area: icon; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: var(--color-surface); color: var(--color-accent); }
+  .row-name { grid-area: name; font-size: var(--text-h3); }
+  .row-line { grid-area: line; color: var(--color-muted); font-size: 0.9375rem; }
+  .row-price { grid-area: price; font-weight: 600; font-size: 0.9375rem; }
+  .row-go { grid-area: go; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9375rem; color: var(--color-accent); }
+  .row-go :global(.icon) { transition: transform 0.25s var(--ease-soft); }
+  .row:hover .row-go :global(.icon) { transform: translateX(4px); }
+  @media (min-width: 900px) {
+    .row { grid-template-columns: 48px minmax(180px, 1.1fr) 2fr auto auto; grid-template-areas: "icon name line price go"; gap: 24px; padding: 24px 16px; }
+    .row-price { min-width: 9ch; }
+  }
+  .note { margin-top: 28px; color: var(--color-muted); }
+</style>
