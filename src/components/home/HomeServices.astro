@@ -1,0 +1,64 @@
+---
+/** Price board: four large rows. The description of each service is in the scene above and on its own page. */
+import Icon from "../Icon.astro";
+import { home, services } from "../../content/site";
+import { waHref } from "../../lib/links";
+---
+
+<section class="board" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="services-title">{home.servicesTitle}</h2>
+      <p class="lede">{home.servicesIntro}</p>
+    </div>
+    <ul>
+      {
+        services.map((s) => (
+          <li>
+            <a class="row" href={s.href}>
+              <h3>{s.name}</h3>
+              <span class="price">{s.price}</span>
+              <span class="go"><span>Details</span><Icon name="arrow" size={22} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">
+      Not sure what you need? <a class="text-link" href={waHref()} target="_blank" rel="noopener">Send us a WhatsApp message</a> and tell us about your AC.
+    </p>
+  </div>
+</section>
+
+<style>
+  .board { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(4rem, 3rem + 4vw, 7rem); }
+  .head { display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 56px); }
+  h2 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; }
+  @media (min-width: 1024px) { .head { grid-template-columns: 1fr auto; align-items: end; gap: 56px; } .lede { max-width: 34ch; } }
+  li { border-top: 1px solid rgb(14 34 51 / 0.2); }
+  li:last-child { border-bottom: 1px solid rgb(14 34 51 / 0.2); }
+  .row {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center;
+    padding: 22px 0; text-decoration: none; transition: color 0.3s, padding 0.5s var(--ease-soft);
+  }
+  /* The row fills like a louvre blade turning shut */
+  .row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-night); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--ease-soft); }
+  .row h3 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem); font-weight: 550; letter-spacing: -0.035em; line-height: 1.05; transition: transform 0.5s var(--ease-soft); }
+  .price { grid-row: 2; font-weight: 600; }
+  .go { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; gap: 14px; font-weight: 600; font-size: 0.9375rem; }
+  .go > span { display: none; }
+  .go :global(.icon) { box-sizing: content-box; padding: 12px; border-radius: 50%; background: var(--color-accent); color: #fff; transition: transform 0.5s var(--ease-soft); }
+  @media (min-width: 768px) {
+    .row { grid-template-columns: 1fr 11ch auto; padding: 26px 0; }
+    .price { grid-row: 1; grid-column: 2; } .go { grid-row: 1; grid-column: 3; } .go > span { display: inline; }
+  }
+  @media (hover: hover) {
+    .row:hover { color: #fff; padding-inline: 28px; }
+    .row:hover::before { transform: none; }
+    .row:hover .go :global(.icon) { transform: rotate(-45deg); }
+  }
+  .row:focus-visible { outline-offset: -2px; }
+  /* A little darker than the usual grey, because the cool air passes behind this line */
+  .note { margin-top: 32px; color: #3a4d5c; }
+  .note a { color: var(--color-accent-hover); }
+</style>

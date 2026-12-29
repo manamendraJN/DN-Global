@@ -1,0 +1,14 @@
+---
+/** The AC's cold air, flowing softly behind the sections under the hero. Motion lives in src/scripts/home-breeze.ts. */
+---
+
+<canvas class="breeze" data-breeze aria-hidden="true"></canvas>
+
+<style>
+  .breeze { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .breeze { display: none; } }
+</style>
+
+<script>
+  import "../../scripts/home-breeze";
+</script>

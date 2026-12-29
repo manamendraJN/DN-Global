@@ -1,0 +1,309 @@
+---
+/**
+ * Home page hero: "Warm room, cool room".
+ * The AC is off when the page opens. Scrolling switches it on: display, flap, then cold air, and the room turns from warm
+ * to cool. Scrolling on moves the camera under the AC, the remote turns to face you and the four services arrive from the
+ * distance, with the cold air flowing behind them. The air goes on down the page (HomeBreeze). Motion: src/scripts/home-hero.ts.
+ * The AC is a live 3D model (src/scripts/ac-3d.ts). A picture of it shows until the model is ready, or if 3D is not possible.
+ *
+ * Two modes, chosen before the first paint:
+ *   data-mode="scroll"  the 3D scene
+ *   data-mode="static"  no scroll story (reduced motion, or a very short screen); the remote still changes the service
+ * Without JavaScript all four services are simply listed.
+ */
+import Icon from "../Icon.astro";
+import ServicePhoto from "../ServicePhoto.astro";
+import { business, services } from "../../content/site";
+import { telHref, waHref } from "../../lib/links";
+import poster from "../../assets/hero/ac-closed.webp";
+import posterSmall from "../../assets/hero/ac-closed-small.webp";
+import model from "../../assets/hero/ac-model.bin?url";
+
+const [first] = services;
+---
+
+<section class="hh" data-scene aria-labelledby="hero-title">
+  <script is:inline>
+    (function (s) {
+      var still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 539px)").matches;
+      s.dataset.mode = still ? "static" : "scroll";
+      document.documentElement.classList.add("has-scene");
+    })(document.currentScript.parentElement);
+  </script>
+
+  <div class="stage" data-stage>
+    <div class="room" aria-hidden="true">
+      <div class="warm" data-warm></div>
+      <div class="cool" data-cool></div>
+    </div>
+
+    <div class="world" data-world>
+      <div class="ac" data-ac aria-hidden="true">
+        <picture>
+          <source media="(max-width: 1023px)" srcset={posterSmall.src} />
+          <img src={poster.src} width={poster.width} height={poster.height} alt="" fetchpriority="high" />
+        </picture>
+      </div>
+
+      <div class="intro" data-intro>
+        <h1 id="hero-title">{business.tagline}</h1>
+        <p class="lede">{business.summary}</p>
+        <div class="cta">
+          <a class="btn" href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+        </div>
+        <ul class="facts">
+          <li><Icon name="pin" />Showroom: {business.street}, {business.city}</li>
+          <li><Icon name="clock" />Open {business.hoursShort}</li>
+        </ul>
+      </div>
+
+      <div class="cards">
+        {
+          services.map((s, i) => (
+            <article class:list={["card", { "is-on": i === 0 }]} data-card>
+              <ServicePhoto photo={s.photo} sizes="(min-width: 1440px) 800px, (min-width: 1024px) 56vw, calc(100vw - 40px)" class="shot" />
+              <div class="say">
+                <h2>{s.name}</h2>
+                <p>{s.line}</p>
+                <a class="more" href={s.href}>More about {s.key === "new" ? "new ACs" : s.name}<Icon name="arrow" size={18} /></a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- In front of the services, behind the headline and the remote -->
+      <canvas class="live" data-live-ac data-model={model} aria-hidden="true"></canvas>
+
+      <div class="remote" data-remote>
+        <div class="thick" aria-hidden="true">{Array.from({ length: 9 }, (_, k) => <i style={`--k: ${k + 1}`} />)}</div>
+        <div class="face">
+          <div class="lcd" data-lcd>
+            <strong data-lcd-name>{first.name}</strong>
+            <span data-lcd-price>{first.price}</span>
+          </div>
+          <div class="keys" role="group" aria-label="Choose a service">
+            {
+              services.map((s, i) => (
+                <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-key={i} data-name={s.name} data-price={s.price} data-cta={s.cta} data-wa={waHref(s.wa)}>
+                  <Icon name={s.key} size={22} />{s.slat}
+                </button>
+              ))
+            }
+          </div>
+          <a class="btn" href={waHref(first.wa)} target="_blank" rel="noopener" data-remote-wa><Icon name="wa" /><span data-remote-cta>{first.cta}</span></a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call<span class="num"> {business.phone}</span></span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="slats" data-slats aria-hidden="true">{Array.from({ length: 10 }, () => <i />)}</div>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+</section>
+
+<style>
+  .hh {
+    --deep: #0a1a28;
+    position: relative; background: var(--color-night); color: #fff;
+  }
+  .stage { position: relative; background: var(--deep); }
+  .room { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(100% 66% at var(--lit, 60%) 20%, #44708f 0%, #264b65 38%, var(--color-night) 80%, var(--deep) 100%); }
+  .warm, .cool { will-change: opacity; }
+  .warm { position: absolute; inset: 0; background: radial-gradient(70% 58% at var(--lit, 60%) 20%, rgb(236 168 104 / 0.5), rgb(196 122 66 / 0.22) 46%, transparent 80%); }
+  @media (min-width: 1024px) { .stage { --lit: 73%; } }
+  .cool { position: absolute; inset: -5%; opacity: 0; background: radial-gradient(75% 70% at 50% -8%, rgb(86 172 226 / 0.62), rgb(27 118 175 / 0.34) 45%, transparent 78%), linear-gradient(180deg, rgb(11 95 148 / 0.3), rgb(11 95 148 / 0.08)); }
+  /* Fine wall texture, which also keeps the soft light free of visible steps */
+  .room::after { content: ""; position: absolute; inset: 0; opacity: 0.09; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* ---------- Shared pieces ---------- */
+  .ac { pointer-events: none; }
+  .ac img { display: block; width: 100%; height: auto; }
+  .live { display: none; }
+  .intro h1 { font-weight: 600; font-size: clamp(2.375rem, 1.1rem + 5vw, 5.25rem); line-height: 0.98; letter-spacing: -0.034em; max-width: 11ch; }
+  .intro .lede { margin-top: 20px; color: #e6eff5; max-width: 40ch; }
+  .intro .cta { margin-top: 28px; }
+  .btn { background: #fff; color: var(--color-ink); }
+  .btn:hover { background: #dcebf5; }
+  .btn :global(.icon) { color: var(--color-accent); }
+  .link-call span { border-color: rgb(255 255 255 / 0.5); }
+  .link-call:hover span { border-color: #fff; }
+  .facts { margin-top: 28px; display: grid; gap: 8px; font-size: 0.9375rem; color: #d8e4ec; }
+  .facts li { display: flex; gap: 10px; }
+  .facts :global(.icon) { margin-top: 2px; }
+  .hh :focus-visible { outline-color: #fff; }
+
+  .card { position: relative; }
+  .card :global(.shot) { aspect-ratio: 16 / 10; border-radius: 22px; box-shadow: 0 50px 90px -40px rgb(3 12 20 / 0.9); }
+  .card :global(.shot)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 45%, rgb(8 24 38 / 0.82) 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+  .say { opacity: var(--near, 1); position: relative; padding-inline: 28px; margin-top: -0.62em; font-size: clamp(2.25rem, 1.4rem + 3vw, 4.5rem); }
+  .say h2 { font-size: 1em; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .say p { margin-top: 14px; font-size: var(--text-body); color: #e3edf4; max-width: 46ch; }
+  .more { display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; font-size: 1rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .more:hover { text-decoration-thickness: 2px; }
+
+  /* ---------- The remote ---------- */
+  .remote { position: relative; color: var(--color-ink); --r: 46px; }
+  .thick i, .face { border-radius: var(--r); }
+  .thick i { position: absolute; inset: 0; background: linear-gradient(100deg, #8ca3b4, #c9d6df 30%, #7d95a7); transform: translateZ(calc(var(--k) * -2.6px)); }
+  .face {
+    position: relative; display: grid; gap: 16px; padding: 22px 22px 18px;
+    background: linear-gradient(160deg, #ffffff 0%, #f1f5f8 46%, #d8e2ea 100%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(14 34 51 / 0.08), inset -10px -14px 26px -14px rgb(14 34 51 / 0.22);
+  }
+  .lcd {
+    position: relative; overflow: hidden; min-height: 132px; padding: 18px 18px 14px; border-radius: 26px 26px 12px 12px;
+    display: flex; flex-direction: column; justify-content: space-between; color: #eaf6ff;
+    background: radial-gradient(120% 120% at 20% 0%, #14629a, #0b4a75 60%, #083a5d);
+    box-shadow: inset 0 3px 10px rgb(3 18 30 / 0.55), 0 1px 0 #fff;
+    font-family: var(--font-head);
+  }
+  .lcd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0 28%, transparent 28.4%); pointer-events: none; }
+  .lcd strong { font-size: 1.875rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
+  .lcd span { font-size: 1.125rem; font-weight: 500; }
+  .lcd > * { transition: opacity 0.18s, transform 0.3s var(--ease-soft); }
+  .lcd.is-changing > * { opacity: 0; transform: translateY(8px); transition: none; }
+  .keys { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .keys button {
+    position: relative; top: 0; min-height: 70px; padding: 8px 4px; border-radius: 20px; cursor: pointer;
+    display: grid; place-items: center; align-content: center; gap: 5px; font-weight: 600; font-size: 0.875rem; line-height: 1.15;
+    background: linear-gradient(180deg, #f6f9fb, #dde7ee); box-shadow: 0 1px 0 #fff inset, 0 4px 0 #b7c7d3, 0 8px 12px -4px rgb(14 34 51 / 0.3);
+    transition: top 0.12s, box-shadow 0.12s, background-color 0.2s, color 0.2s;
+  }
+  /* "top", not a transform: browsers lose clicks on a moved button inside the tilted remote */
+  .keys button:active, .keys button[aria-pressed="true"] { top: 4px; box-shadow: 0 0 0 1px rgb(14 34 51 / 0.5), 0 1px 3px rgb(14 34 51 / 0.4) inset; }
+  .keys button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+  .remote .btn { width: 100%; padding-inline: 12px; border-radius: 99px; background: var(--color-accent); color: #fff; }
+  .remote .btn:hover { background: var(--color-accent-hover); }
+  .remote .btn :global(.icon) { color: inherit; }
+  .remote .link-call { justify-self: center; }
+  .remote .link-call span { border-color: rgb(14 34 51 / 0.35); }
+  .remote :focus-visible { outline-color: var(--color-ink); }
+  .hh[data-mode] .keys { display: grid; }
+
+  .slats { display: none; }
+
+  /* ---------- No scroll story (also the no-JavaScript layout) ---------- */
+  .hh:not([data-mode="scroll"]) {
+    overflow: clip;
+    .stage { background: var(--color-night); }
+    .room { bottom: auto; height: 720px; -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent); }
+    .world { position: relative; width: 100%; max-width: 1280px; margin-inline: auto; padding: 96px 20px 72px; display: grid; gap: 48px 64px; }
+    .ac { position: relative; width: 142%; margin: -56px -21% -64px; }
+    .cards { display: grid; gap: 40px; }
+    .remote { justify-self: center; width: min(100%, 318px); }
+    .slats { display: none; }
+    @media (min-width: 1024px) {
+      .world { grid-template-columns: minmax(0, 1fr) 318px; padding: 128px 48px 96px; align-items: center; }
+      .intro { grid-column: 1; grid-row: 1; }
+      .ac { position: absolute; width: 68%; right: -8%; top: 40px; margin: 0; }
+      .cards { grid-column: 1; }
+    }
+  }
+  .hh:not([data-mode]) .remote { display: none; }
+  .hh:not([data-mode]) .cards { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .hh[data-mode="static"] .card:not(.is-on) { display: none; }
+
+  /* ---------- The 3D scene ---------- */
+  .hh[data-mode="scroll"] {
+    height: calc(100svh + 475svh);
+    .stage { position: sticky; top: 0; height: 100svh; height: 100dvh; overflow: clip; container-type: size; }
+    .world { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 46%; }
+    .ac, .intro, .card, .remote { position: absolute; will-change: transform; }
+    .live { display: block; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    .intro { z-index: 2; } .remote { z-index: 3; }
+    /* A soft shade behind the small text, so it stays easy to read when the air passes behind it */
+    .intro::before, .say::before { content: ""; position: absolute; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(10 28 42 / 0.76), rgb(10 28 42 / 0.6) 60%, transparent); }
+    .intro::before { inset: 26% -20% -14% -26%; } .say::before { inset: 14% -22% -34% -22%; }
+    .cards { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+    .card { pointer-events: auto; }
+    .remote, .thick { transform-style: preserve-3d; }
+    .card { display: none; visibility: hidden; }
+    &[data-ready] .card { display: block; }
+
+    .ac { width: 142cqw; left: -23cqw; top: 14px; }
+    .intro { left: 20px; right: 20px; top: clamp(216px, 31cqh, 290px); }
+    .intro .cta { gap: 12px 16px; }
+    .card { left: 20px; right: 20px; top: 80px; }
+    .card :global(.shot) { aspect-ratio: auto; height: clamp(140px, 100cqh - 480px, 340px); border-radius: 18px; }
+    .say { padding-inline: 16px; }
+    .say p { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
+
+    /* On phones the remote sits at the bottom of the screen and takes the place of the quick contact bar */
+    .remote { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); --r: 30px; }
+    .face { gap: 12px 8px; padding: 12px; grid-template-columns: 1fr 2.3fr; }
+    .num { display: none; }
+    .lcd, .keys { grid-column: 1 / -1; }
+    .lcd { min-height: 56px; padding: 0 18px; flex-direction: row; align-items: center; gap: 12px; border-radius: 20px 20px 10px 10px; }
+    .lcd strong { font-size: 1.375rem; } .lcd span { font-size: 1rem; }
+    .keys { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .keys button { min-height: 64px; border-radius: 15px; font-size: 0.75rem; padding-inline: 0; }
+    .remote .btn { order: 2; padding-inline: 10px; font-size: 0.9375rem; }
+    .remote .link-call { width: 100%; justify-content: center; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(14 34 51 / 0.25); min-height: 52px; font-size: 0.9375rem; }
+    .remote .link-call span { border: 0; }
+
+    .slats { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(10, 1fr); perspective: 2200px; pointer-events: none; }
+    .slats i { background: var(--color-bg); margin-bottom: -1px; transform: rotateX(90deg); visibility: hidden; }
+
+    @media (min-width: 1024px) {
+      --gut: max(48px, calc((100cqw - 1280px) / 2 + 48px));
+      .world { --gut: max(48px, calc((100cqw - 1280px) / 2 + 48px)); perspective-origin: 50% 44%; }
+      .ac { width: min(70cqw, 150cqh, 1280px); left: auto; right: max(-9cqw, -170px); top: 30px; }
+      .intro { left: var(--gut); right: auto; top: 54cqh; translate: 0 -50%; max-width: 640px; }
+      .intro h1 { font-size: clamp(3.25rem, 5.5cqw, 5.25rem); }
+      .card { left: var(--gut); right: auto; width: min(56cqw, 104cqh, 800px); top: 52cqh; translate: 0 -50%; }
+      .card :global(.shot) { height: auto; aspect-ratio: 16 / 9.4; border-radius: 24px; }
+      .say { padding-inline: 32px; } .say p { font-size: var(--text-body); margin-top: 14px; }
+      .remote { left: auto; right: var(--gut); bottom: auto; top: 52cqh; translate: 0 -50%; width: 318px; --r: 50px; }
+      .face { gap: 16px; padding: 22px 22px 18px; grid-template-columns: 1fr; }
+      .lcd { min-height: 132px; padding: 18px 18px 14px; flex-direction: column; align-items: flex-start; border-radius: 28px 28px 12px 12px; }
+      .lcd strong { font-size: 1.875rem; } .lcd span { font-size: 1.125rem; }
+      .keys { grid-template-columns: 1fr 1fr; gap: 10px 10px; } .keys button { min-height: 70px; border-radius: 20px; font-size: 0.875rem; }
+      .num { display: inline; }
+      .remote .btn { order: 0; font-size: 1rem; }
+      .remote .link-call { box-shadow: none; min-height: 44px; width: auto; font-size: 1rem; }
+      .remote .link-call span { border-bottom: 1px solid rgb(14 34 51 / 0.35); }
+    }
+    /* Tablets held upright */
+    @media (min-width: 600px) and (max-width: 1023px) {
+      .ac { width: 116cqw; left: -10cqw; }
+      .intro { left: 48px; right: 48px; top: max(300px, 38cqh); }
+      .card { left: 48px; right: 48px; }
+      .card :global(.shot) { height: clamp(140px, 100cqh - 540px, 540px); }
+      .remote { left: 0; right: 0; margin-inline: auto; width: min(620px, 100% - 32px); }
+    }
+    /* Small phones: address and hours are in the showroom section and the footer */
+    @media (max-width: 1023px) and (max-height: 719px) {
+      .intro h1 { font-size: 2.25rem; } .intro .lede { margin-top: 12px; } .intro .cta { margin-top: 20px; } .facts { display: none; }
+    }
+    /* Shorter laptop screens */
+    @media (min-width: 1024px) and (max-height: 719px) {
+      .intro h1 { font-size: clamp(2.375rem, 11cqh, 5.25rem); }
+      .facts { margin-top: 16px; } .intro .cta { margin-top: 20px; } .intro .lede { margin-top: 14px; }
+      .lcd { min-height: 92px; } .keys button { min-height: 56px; } .face { gap: 11px; padding: 16px 18px 10px; }
+      .say p { margin-top: 8px; }
+    }
+  }
+
+  /* First view: the headline rises out of the vent, once, in under a second */
+  @media (prefers-reduced-motion: no-preference) {
+    .hh[data-mode="scroll"] .intro > * { animation: rise 0.9s var(--ease-soft) both; }
+    .hh[data-mode="scroll"] .intro > :nth-child(2) { animation-delay: 0.1s; }
+    .hh[data-mode="scroll"] .intro > :nth-child(3) { animation-delay: 0.18s; }
+    .hh[data-mode="scroll"] .intro > :nth-child(4) { animation-delay: 0.26s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+  }
+</style>
+
+<style is:global>
+  /* The remote replaces the quick contact bar while it is on screen (phones) */
+  @media (max-width: 1023px) {
+    nav[aria-label="Quick contact"] { transition: transform 0.35s var(--ease-soft), visibility 0.35s; }
+    html[data-remote-on] nav[aria-label="Quick contact"] { transform: translateY(110%); visibility: hidden; }
+  }
+</style>
+
+<script>
+  import "../../scripts/home-hero";
+</script>

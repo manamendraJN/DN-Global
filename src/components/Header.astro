@@ -4,11 +4,17 @@ import Icon from "./Icon.astro";
 import { business, services } from "../content/site";
 import { telHref, waHref } from "../lib/links";
 
+interface Props {
+  /** Lie over a dark first section (Home page). "data-dark" is switched on and off by src/scripts/home-hero.ts */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+
 const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const nav = [...services.map((s) => ({ href: s.href, label: s.nav })), { href: "/contact/", label: "Contact" }];
 ---
 
-<header class="site-header" data-header>
+<header class:list={["site-header", { overlay }]} data-header data-dark={overlay ? "" : undefined}>
   <div class="wrap hdr">
     <a class="home" href="/" aria-label="DN Global, home"><Logo /></a>
     <nav class="nav" aria-label="Main">
@@ -37,6 +43,17 @@ const nav = [...services.map((s) => ({ href: s.href, label: s.nav })), { href: "
 <style>
   .site-header { position: sticky; top: 0; z-index: 40; background: var(--color-bg); border-bottom: 1px solid transparent; transition: border-color 0.25s; }
   .site-header.scrolled { border-color: var(--color-line); }
+  /* Home page: see-through over the dark scene, solid again on light sections and while the menu is open */
+  .overlay { position: absolute; inset: 0 0 auto; transition: background-color 0.3s, border-color 0.25s, color 0.3s; }
+  :global(.has-scene) .overlay { position: sticky; margin-bottom: calc(-1px - var(--header-h)); }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) { background: transparent; border-color: transparent; color: #fff; }
+  /* A soft shade keeps the menu readable while things pass behind it */
+  .overlay[data-dark]:not(:has([aria-expanded="true"]))::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: 124px; pointer-events: none; background: linear-gradient(180deg, rgb(8 24 38 / 0.82), rgb(8 24 38 / 0.5) 50%, transparent); }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) :global(.logo .tile) { background: #fff; padding-inline: 6px; }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) :global(.logo .name) { filter: brightness(0) invert(1); }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) .nav a:hover, .overlay[data-dark]:not(:has([aria-expanded="true"])) .hdr-call:hover { color: #bfe3fa; }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) .menu-btn { background: rgb(8 24 38 / 0.35); border-color: rgb(255 255 255 / 0.35); }
+  .overlay[data-dark]:not(:has([aria-expanded="true"])) :focus-visible { outline-color: #fff; }
   .hdr { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .home { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; border-radius: 6px; }
   .nav ul { display: flex; gap: 28px; }

@@ -1,17 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
-import Hero from "../components/Hero.astro";
-import ServicesList from "../components/ServicesList.astro";
-import Proof from "../components/Proof.astro";
-import Showroom from "../components/Showroom.astro";
-import ContactBand from "../components/ContactBand.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomeBreeze from "../components/home/HomeBreeze.astro";
+import HomeServices from "../components/home/HomeServices.astro";
+import HomeProof from "../components/home/HomeProof.astro";
+import HomeContact from "../components/home/HomeContact.astro";
 import { home } from "../content/site";
 ---
 
-<Base title={home.seo.title} description={home.seo.description}>
-  <Hero />
-  <ServicesList />
-  <Proof />
-  <Showroom />
-  <ContactBand />
+<Base title={home.seo.title} description={home.seo.description} overlayHeader footerMap>
+  <HomeHero />
+  <HomeBreeze />
+  <HomeServices />
+  <HomeProof />
+  <HomeContact />
 </Base>

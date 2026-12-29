@@ -42,11 +42,25 @@ Placeholders are never sent to Google as facts. They are left out of the busines
 
 Also check the spelling of the company name: "DN Global Companies (Pvt) Ltd".
 
+## The Home page scene
+
+The top of the Home page is a 3D scene that moves as you scroll. The AC is a real 3D model, drawn live in the browser.
+
+- **On and off:** the AC is off when the page opens. The first scroll switches it on: display, then flap, then air. Back at the top, it switches off
+- **One speed:** everything moves evenly with the scroll and stops when the visitor stops. The AC stays in view for about two screens, so quick visitors see it too
+- **The air** comes out of the AC and carries on behind the lower sections. There it moves while you scroll and rests a few seconds after you stop
+- **The remote** follows the four services as you scroll. It also works by click, tap and keyboard
+- Text, prices and photos still come from `site.ts`
+- When things happen: `PASS`, `FIRST` and `EACH` at the top of `home-hero.ts`, in screens of scrolling
+- How long the scene is: `height: calc(100svh + 475svh)` in `HomeHero.astro`. Keep it a little longer than `FIRST` + 3 × `EACH`
+- How strong the lower air is: the last number of the tone in `home-breeze.ts`
+- People who turn on "reduce motion" get a calm version without the scroll story. If a browser cannot draw 3D, a still picture of the AC shows instead
+
 ## Photos
 
 ### Temporary AI-made photos (replace before launch)
 
-The client has not sent photos yet, so the four service photos (top-of-page slats and the top of each service page) were **made with an AI image tool (Canva)**.
+The client has not sent photos yet, so the four service photos (the 3D scene on the Home page and the top of each service page) were **made with an AI image tool (Canva)**.
 They only show the kind of work. They are **not** DN Global's team, showroom or jobs, so swap them for real photos before the site goes live.
 
 | Service | File | Shows |
@@ -87,10 +101,18 @@ Cloudflare Pages or Netlify, both free:
 ## Files
 
 - `src/content/site.ts`: all text and details
-- `src/components/`: one file per section (`Hero`, `ServiceAccordion`, `ServicesList`, `Proof`, `BeforeAfter`, `Showroom`, `ContactBand`, `ServicePage`, `ServicePhoto`, `Header`, `Footer`, `PhoneBar`)
+- `src/components/home/`: the Home page sections (`HomeHero`, `HomeBreeze`, `HomeServices`, `HomeProof`, `HomeContact`)
+- `src/scripts/home-hero.ts`: the scroll movement of the Home page scene, and switching the AC on and off
+- `src/scripts/ac-3d.ts`: draws the 3D AC and its air (no extra library)
+- `src/scripts/home-breeze.ts`: the soft air behind the lower sections of the Home page
+- `src/components/Footer.astro`: the footer. The Home page also shows the full opening hours and a small map there (`footerMap` in `src/pages/index.astro`)
+- `src/assets/hero/`: the 3D model of the AC and its still pictures. The model is made by `design/ac-model/build.mjs`
+- `src/components/`: shared pieces and the other pages (`BeforeAfter`, `Showroom`, `ContactBand`, `ServicePage`, `ServicePhoto`, `Header`, `Footer`, `PhoneBar`).
+  `Hero`, `ServiceAccordion`, `ServicesList` and `Proof` are the old Home page sections, kept until the new design is accepted
 - `src/pages/`: Home, New ACs, AC installation, AC repair, AC service, Contact, 404
 - `src/assets/photos/`: the service photos (temporary AI-made photos for now)
 - `src/styles/global.css`: colours, fonts and sizes (design tokens)
 - `public/`: favicon, app icon, share image (`og-image.png`)
+- `src/assets/brand/`: the logo mark and name. The client's original file is `design/logo-original.jpg`
 - `themes.html` and `hero-demo.html` in the main folder were used to choose the colours and approve the top-of-page effect.
   They are not part of the website and can be deleted.

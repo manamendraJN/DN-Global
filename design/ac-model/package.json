@@ -1,0 +1,8 @@
+{
+  "name": "ac-model",
+  "private": true,
+  "type": "module",
+  "description": "Makes the 3D AC model. Not part of the website.",
+  "scripts": { "build": "node build.mjs ../../src/assets/hero/ac-model.bin" },
+  "dependencies": { "three": "0.170.0", "three-mesh-bvh": "0.7.8" }
+}

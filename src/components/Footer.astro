@@ -4,11 +4,17 @@ import Icon from "./Icon.astro";
 import { business, services, isReal, studio } from "../content/site";
 import { telHref, waHref, mailHref } from "../lib/links";
 
+interface Props {
+  /** Adds the full opening hours and a small map */
+  map?: boolean;
+}
+const { map = false } = Astro.props;
 const year = new Date().getFullYear();
+const mapQuery = `${business.street}, ${business.city} ${business.postalCode}, ${business.country}`;
 ---
 
 <footer class="site-footer">
-  <div class="wrap foot">
+  <div class:list={["wrap foot", { "has-map": map }]}>
     <div class="brand">
       <a href="/" class="home" aria-label="DN Global, home"><Logo light /></a>
       <p>{business.summary}</p>
@@ -30,14 +36,35 @@ const year = new Date().getFullYear();
       </ul>
     </div>
 
-    <div>
+    <div id={map ? "showroom" : undefined}>
       <p class="foot-h">Showroom</p>
       <ul class="contact">
         <li><Icon name="pin" /><span>{business.street}, {business.city} {business.postalCode}, {business.country}</span></li>
-        <li><Icon name="clock" /><span>{business.hoursShort}</span></li>
+        {
+          map ? (
+            <li class="hours"><Icon name="clock" /><span>{business.hours.map((h) => <span>{h.days} {h.time}</span>)}</span></li>
+          ) : (
+            <li><Icon name="clock" /><span>{business.hoursShort}</span></li>
+          )
+        }
         {isReal(business.mapUrl) && <li><a href={business.mapUrl} target="_blank" rel="noopener">Get directions</a></li>}
       </ul>
     </div>
+
+    {
+      map && (
+        <div class="map">
+          <iframe
+            src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=14&output=embed`}
+            title={`Map showing the ${business.name} showroom`}
+            width="320"
+            height="210"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+        </div>
+      )
+    }
   </div>
   <div class="wrap base">
     <p>© {year} {business.legalName}</p>
@@ -52,6 +79,13 @@ const year = new Date().getFullYear();
   .foot { display: grid; gap: 40px; grid-template-columns: 1fr; padding-bottom: 48px; }
   @media (min-width: 768px) { .foot { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1100px) { .foot { grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; } }
+  /* With the small map: a fifth column on wide screens, under the details on smaller ones */
+  @media (min-width: 768px) and (max-width: 1099px) { .has-map .map { grid-column: 2; } }
+  @media (min-width: 1100px) and (max-width: 1239px) { .has-map .map { grid-column: 3 / -1; } }
+  @media (min-width: 1240px) { .has-map { gap: 32px; grid-template-columns: 1.15fr 0.65fr 1.2fr 1.15fr 1.5fr; } }
+  .map { height: 210px; border-radius: 16px; overflow: hidden; background: rgb(238 244 248 / 0.08); }
+  .map iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .hours > span > span { display: block; }
   .brand p { margin-top: 16px; color: var(--color-night-muted); max-width: 34ch; }
   .home { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
   .foot-h { font-family: var(--font-head); font-weight: 600; font-size: 1.0625rem; margin-bottom: 12px; }

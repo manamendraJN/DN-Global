@@ -11,8 +11,12 @@ interface Props {
   description: string;
   /** Message typed into WhatsApp from the phone bar on this page */
   waMessage?: string;
+  /** Home page only: the header lies over the dark scene at the top */
+  overlayHeader?: boolean;
+  /** Home page only for now: full opening hours and a small map in the footer */
+  footerMap?: boolean;
 }
-const { title, description, waMessage } = Astro.props;
+const { title, description, waMessage, overlayHeader = false, footerMap = false } = Astro.props;
 
 const site = Astro.site;
 const canonical = site ? new URL(Astro.url.pathname, site).href : undefined;
@@ -52,7 +56,7 @@ if (isReal(business.mapUrl)) jsonLd.hasMap = business.mapUrl;
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#EEF4F8" />
+    <meta name="theme-color" content={overlayHeader ? "#0E2233" : "#EEF4F8"} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -78,11 +82,11 @@ if (isReal(business.mapUrl)) jsonLd.hasMap = business.mapUrl;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <Header overlay={overlayHeader} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer map={footerMap} />
     <PhoneBar waMessage={waMessage} />
 
     <script>

@@ -1,25 +1,26 @@
 ---
+/** The DN Global logo, cut from the client's file into the mark and the name so they can sit side by side. */
+import { Image } from "astro:assets";
+import mark from "../assets/brand/mark.png";
+import wordmark from "../assets/brand/wordmark.png";
+
 interface Props {
-  /** White wordmark for dark backgrounds */
+  /** For dark backgrounds: the mark sits on a white tile and the name turns white */
   light?: boolean;
 }
 const { light = false } = Astro.props;
 ---
 
 <span class:list={["logo", { light }]}>
-  <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-    <rect width="32" height="32" rx="8" fill="#0B5F94" />
-    <rect x="6.5" y="8" width="19" height="9" rx="2.5" fill="#fff" />
-    <path d="M9.5 14h13" stroke="#0B5F94" stroke-width="1.6" stroke-linecap="round" />
-    <path d="M11 21v3M16 21v4.5M21 21v3" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-  </svg>
-  <span class="word">DN Global</span>
+  <span class="tile"><Image src={mark} height={76} alt="" loading="eager" /></span>
+  <Image class="name" src={wordmark} height={40} alt="DN Global" loading="eager" />
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); }
-  .logo svg { width: 32px; height: 32px; flex: none; }
-  .word { font-family: var(--font-head); font-weight: 650; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1; }
-  .light { color: var(--color-night-text); }
-  .light svg rect:first-child { fill: #1B76AF; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .tile { display: grid; place-items: center; flex: none; height: 44px; padding: 3px 0; border-radius: 10px; }
+  .tile img { height: 38px; width: auto; }
+  .name { height: 19px; width: auto; }
+  .light .tile { background: #fff; padding: 3px 6px; }
+  .light .name { filter: brightness(0) invert(1); }
 </style>

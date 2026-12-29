@@ -29,10 +29,10 @@ export const business = {
   customers: "homes, offices, shops, hotels and restaurants",
 
   /** Shown on the site, e.g. "+94 77 123 4567" */
-  phone: "[phone]",
+  phone: "075 550 0750",
   /** Country code and number, e.g. "94771234567" (spaces and + are removed automatically) */
-  whatsapp: "[WhatsApp number]",
-  email: "[email]",
+  whatsapp: "+94 75 550 0750",
+  email: "geshanwishwa999@gmail.com",
 
   street: "503/b Madagodalanda Rd",
   city: "Colombo",

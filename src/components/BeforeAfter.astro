@@ -5,18 +5,24 @@
  */
 import ServicePhoto from "./ServicePhoto.astro";
 import { home } from "../content/site";
+
+interface Props {
+  /** How wide the photos show on screen, so the browser picks the right file */
+  sizes?: string;
+}
+const { sizes = "(min-width: 1280px) 640px, (min-width: 1024px) 55vw, calc(100vw - 64px)" } = Astro.props;
 ---
 
 <div class="ba-wrap" data-ba-root>
   <div class="ba" data-ba style="--p: 50">
     <div class="layer after">
-      <ServicePhoto photo={home.afterPhoto} sizes="(min-width: 1280px) 640px, (min-width: 1024px) 55vw, calc(100vw - 64px)" />
+      <ServicePhoto photo={home.afterPhoto} sizes={sizes} />
       <span class="chip chip-after">After</span>
     </div>
     <div class="clip">
       <div class="clip-inner">
         <div class="layer before">
-          <ServicePhoto photo={home.beforePhoto} sizes="(min-width: 1280px) 640px, (min-width: 1024px) 55vw, calc(100vw - 64px)" />
+          <ServicePhoto photo={home.beforePhoto} sizes={sizes} />
           <span class="chip chip-before">Before</span>
         </div>
       </div>
