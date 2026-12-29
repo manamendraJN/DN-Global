@@ -28,7 +28,7 @@
   --radius-l: 20px;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --header-h: 4.25rem;
+  --header-h: 5rem;
   --section-y: clamp(4rem, 3rem + 4vw, 7rem);
 }
 
