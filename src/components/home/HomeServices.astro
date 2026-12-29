@@ -11,7 +11,7 @@ import { waHref } from "../../lib/links";
       <h2 id="services-title">{home.servicesTitle}</h2>
       <p class="lede">{home.servicesIntro}</p>
     </div>
-    <ul>
+    <ul data-rows>
       {
         services.map((s) => (
           <li>
@@ -34,15 +34,16 @@ import { waHref } from "../../lib/links";
   .board { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(4rem, 3rem + 4vw, 7rem); }
   .head { display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 56px); }
   h2 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; }
-  @media (min-width: 1024px) { .head { grid-template-columns: 1fr auto; align-items: end; gap: 56px; } .lede { max-width: 34ch; } }
+  @media (min-width: 1024px) { .head { grid-template-columns: 1fr 1fr; align-items: end; gap: 56px; } .lede { max-width: 34ch; } }
   li { border-top: 1px solid rgb(14 34 51 / 0.2); }
   li:last-child { border-bottom: 1px solid rgb(14 34 51 / 0.2); }
   .row {
     position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center;
-    padding: 22px 0; text-decoration: none; transition: color 0.3s, padding 0.5s var(--ease-soft);
+    padding: 22px 0; text-decoration: none;
   }
   /* The row fills like a louvre blade turning shut */
   .row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-night); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--ease-soft); }
+  .price, .go { transition: transform 0.5s var(--ease-soft); }
   .row h3 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem); font-weight: 550; letter-spacing: -0.035em; line-height: 1.05; transition: transform 0.5s var(--ease-soft); }
   .price { grid-row: 2; font-weight: 600; }
   .go { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; gap: 14px; font-weight: 600; font-size: 0.9375rem; }
@@ -53,12 +54,26 @@ import { waHref } from "../../lib/links";
     .price { grid-row: 1; grid-column: 2; } .go { grid-row: 1; grid-column: 3; } .go > span { display: inline; }
   }
   @media (hover: hover) {
-    .row:hover { color: #fff; padding-inline: 28px; }
-    .row:hover::before { transform: none; }
-    .row:hover .go :global(.icon) { transform: rotate(-45deg); }
+    /* Only when the mouse itself moves (see the script): rows that scroll past under a still mouse would make the page stutter */
+    .row { transition: color 0.3s; }
+    [data-mouse] .row:hover { color: #fff; }
+    [data-mouse] .row:hover::before { transform: none; }
+    [data-mouse] .row:hover h3 { transform: translateX(28px); }
+    [data-mouse] .row:hover .go, [data-mouse] .row:hover .price { transform: translateX(-28px); }
+    [data-mouse] .row:hover .go :global(.icon) { transform: rotate(-45deg); }
   }
   .row:focus-visible { outline-offset: -2px; }
   /* A little darker than the usual grey, because the cool air passes behind this line */
   .note { margin-top: 32px; color: #3a4d5c; }
   .note a { color: var(--color-accent-hover); }
 </style>
+
+<script>
+  const rows = document.querySelector<HTMLElement>("[data-rows]");
+  if (rows && matchMedia("(hover: hover)").matches) {
+    rows.addEventListener("pointermove", (e) => {
+      if (e.movementX || e.movementY) rows.setAttribute("data-mouse", "");
+    }, { passive: true });
+    addEventListener("scroll", () => rows.removeAttribute("data-mouse"), { passive: true });
+  }
+</script>

@@ -52,7 +52,7 @@ The top of the Home page is a 3D scene that moves as you scroll. The AC is a rea
 - **The remote** follows the four services as you scroll. It also works by click, tap and keyboard
 - Text, prices and photos still come from `site.ts`
 - When things happen: `PASS`, `FIRST` and `EACH` at the top of `home-hero.ts`, in screens of scrolling
-- How long the scene is: `height: calc(100svh + 475svh)` in `HomeHero.astro`. Keep it a little longer than `FIRST` + 3 × `EACH`
+- How long the scene is: `height: 575lvh` (475 of scrolling) in `HomeHero.astro`. Keep it a little longer than `FIRST` + 3 × `EACH`
 - How strong the lower air is: the last number of the tone in `home-breeze.ts`
 - People who turn on "reduce motion" get a calm version without the scroll story. If a browser cannot draw 3D, a still picture of the AC shows instead
 

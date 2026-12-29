@@ -50,7 +50,7 @@ const [first] = services;
         <p class="lede">{business.summary}</p>
         <div class="cta">
           <a class="btn" href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
-          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span><span class="call-word">Call </span>{business.phone}</span></a>
         </div>
         <ul class="facts">
           <li><Icon name="pin" />Showroom: {business.street}, {business.city}</li>
@@ -63,7 +63,7 @@ const [first] = services;
           services.map((s, i) => (
             <article class:list={["card", { "is-on": i === 0 }]} data-card>
               <ServicePhoto photo={s.photo} sizes="(min-width: 1440px) 800px, (min-width: 1024px) 56vw, calc(100vw - 40px)" class="shot" />
-              <div class="say">
+              <div class="say" data-say>
                 <h2>{s.name}</h2>
                 <p>{s.line}</p>
                 <a class="more" href={s.href}>More about {s.key === "new" ? "new ACs" : s.name}<Icon name="arrow" size={18} /></a>
@@ -137,7 +137,7 @@ const [first] = services;
   .card { position: relative; }
   .card :global(.shot) { aspect-ratio: 16 / 10; border-radius: 22px; box-shadow: 0 50px 90px -40px rgb(3 12 20 / 0.9); }
   .card :global(.shot)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 45%, rgb(8 24 38 / 0.82) 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.35); }
-  .say { opacity: var(--near, 1); position: relative; padding-inline: 28px; margin-top: -0.62em; font-size: clamp(2.25rem, 1.4rem + 3vw, 4.5rem); }
+  .say { position: relative; padding-inline: 28px; margin-top: -0.62em; font-size: clamp(2.25rem, 1.4rem + 3vw, 4.5rem); }
   .say h2 { font-size: 1em; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
   .say p { margin-top: 14px; font-size: var(--text-body); color: #e3edf4; max-width: 46ch; }
   .more { display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; font-size: 1rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
@@ -162,15 +162,16 @@ const [first] = services;
   .lcd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0 28%, transparent 28.4%); pointer-events: none; }
   .lcd strong { font-size: 1.875rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
   .lcd span { font-size: 1.125rem; font-weight: 500; }
-  .lcd > * { transition: opacity 0.18s, transform 0.3s var(--ease-soft); }
+  /* Layers of their own (will-change), so the change does not redraw the whole remote */
+  .lcd > * { will-change: opacity, transform; transition: opacity 0.18s, transform 0.3s var(--ease-soft); }
   .lcd.is-changing > * { opacity: 0; transform: translateY(8px); transition: none; }
   .keys { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
   .keys button {
     position: relative; top: 0; min-height: 70px; padding: 8px 4px; border-radius: 20px; cursor: pointer;
     display: grid; place-items: center; align-content: center; gap: 5px; font-weight: 600; font-size: 0.875rem; line-height: 1.15;
     background: linear-gradient(180deg, #f6f9fb, #dde7ee); box-shadow: 0 1px 0 #fff inset, 0 4px 0 #b7c7d3, 0 8px 12px -4px rgb(14 34 51 / 0.3);
-    transition: top 0.12s, box-shadow 0.12s, background-color 0.2s, color 0.2s;
   }
+  /* No transitions here: the keys change while the page scrolls, and fading them would redraw the whole remote every frame */
   /* "top", not a transform: browsers lose clicks on a moved button inside the tilted remote */
   .keys button:active, .keys button[aria-pressed="true"] { top: 4px; box-shadow: 0 0 0 1px rgb(14 34 51 / 0.5), 0 1px 3px rgb(14 34 51 / 0.4) inset; }
   .keys button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
@@ -189,7 +190,7 @@ const [first] = services;
     overflow: clip;
     .stage { background: var(--color-night); }
     .room { bottom: auto; height: 720px; -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent); }
-    .world { position: relative; width: 100%; max-width: 1280px; margin-inline: auto; padding: 96px 20px 72px; display: grid; gap: 48px 64px; }
+    .world { position: relative; width: 100%; max-width: 80rem; margin-inline: auto; padding: 96px 20px 72px; display: grid; gap: 48px 64px; }
     .ac { position: relative; width: 142%; margin: -56px -21% -64px; }
     .cards { display: grid; gap: 40px; }
     .remote { justify-self: center; width: min(100%, 318px); }
@@ -207,11 +208,13 @@ const [first] = services;
 
   /* ---------- The 3D scene ---------- */
   .hh[data-mode="scroll"] {
-    height: calc(100svh + 475svh);
-    .stage { position: sticky; top: 0; height: 100svh; height: 100dvh; overflow: clip; container-type: size; }
+    /* The tallest screen height, so nothing changes size when a phone hides its address bar while scrolling */
+    height: 575vh; height: 575lvh;
+    .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; container-type: size; }
     .world { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 46%; }
     .ac, .intro, .card, .remote { position: absolute; will-change: transform; }
-    .live { display: block; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    .say { will-change: opacity; } /* fades on its own, without redrawing the photo */
+    .live { display: block; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; transform-origin: 0 100%; }
     .intro { z-index: 2; } .remote { z-index: 3; }
     /* A soft shade behind the small text, so it stays easy to read when the air passes behind it */
     .intro::before, .say::before { content: ""; position: absolute; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(10 28 42 / 0.76), rgb(10 28 42 / 0.6) 60%, transparent); }
@@ -223,22 +226,22 @@ const [first] = services;
     &[data-ready] .card { display: block; }
 
     .ac { width: 142cqw; left: -23cqw; top: 14px; }
-    .intro { left: 20px; right: 20px; top: clamp(216px, 31cqh, 290px); }
+    .intro { left: 20px; right: 20px; top: clamp(216px, 31svh, 290px); }
     .intro .cta { gap: 12px 16px; }
     .card { left: 20px; right: 20px; top: 80px; }
-    .card :global(.shot) { aspect-ratio: auto; height: clamp(140px, 100cqh - 480px, 340px); border-radius: 18px; }
+    .card :global(.shot) { aspect-ratio: auto; height: clamp(140px, 100svh - 480px, 340px); border-radius: 18px; }
     .say { padding-inline: 16px; }
     .say p { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
 
     /* On phones the remote sits at the bottom of the screen and takes the place of the quick contact bar */
-    .remote { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); --r: 30px; }
+    .remote { left: 8px; right: 8px; bottom: calc(100lvh - 100svh + 8px + env(safe-area-inset-bottom)); --r: 30px; }
     .face { gap: 12px 8px; padding: 12px; grid-template-columns: 1fr 2.3fr; }
     .num { display: none; }
     .lcd, .keys { grid-column: 1 / -1; }
     .lcd { min-height: 56px; padding: 0 18px; flex-direction: row; align-items: center; gap: 12px; border-radius: 20px 20px 10px 10px; }
     .lcd strong { font-size: 1.375rem; } .lcd span { font-size: 1rem; }
     .keys { grid-template-columns: repeat(4, 1fr); gap: 7px; }
-    .keys button { min-height: 64px; border-radius: 15px; font-size: 0.75rem; padding-inline: 0; }
+    .keys button { min-height: 64px; border-radius: 15px; font-size: 0.8125rem; letter-spacing: -0.01em; padding-inline: 0; }
     .remote .btn { order: 2; padding-inline: 10px; font-size: 0.9375rem; }
     .remote .link-call { width: 100%; justify-content: center; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(14 34 51 / 0.25); min-height: 52px; font-size: 0.9375rem; }
     .remote .link-call span { border: 0; }
@@ -247,19 +250,19 @@ const [first] = services;
     .slats i { background: var(--color-bg); margin-bottom: -1px; transform: rotateX(90deg); visibility: hidden; }
 
     @media (min-width: 1024px) {
-      --gut: max(48px, calc((100cqw - 1280px) / 2 + 48px));
-      .world { --gut: max(48px, calc((100cqw - 1280px) / 2 + 48px)); perspective-origin: 50% 44%; }
-      .ac { width: min(70cqw, 150cqh, 1280px); left: auto; right: max(-9cqw, -170px); top: 30px; }
-      .intro { left: var(--gut); right: auto; top: 54cqh; translate: 0 -50%; max-width: 640px; }
+      --gut: max(48px, calc((100cqw - 80rem) / 2 + 48px));
+      .world { --gut: max(48px, calc((100cqw - 80rem) / 2 + 48px)); perspective-origin: 50% 44%; }
+      .ac { width: min(70cqw, 150cqh, 80rem); left: auto; right: max(-9cqw, -170px); top: 30px; }
+      .intro { left: var(--gut); right: auto; top: 54cqh; translate: 0 -50%; max-width: 40rem; }
       .intro h1 { font-size: clamp(3.25rem, 5.5cqw, 5.25rem); }
-      .card { left: var(--gut); right: auto; width: min(56cqw, 104cqh, 800px); top: 52cqh; translate: 0 -50%; }
+      .card { left: var(--gut); right: auto; width: min(56cqw, 104cqh, 50rem); top: 52cqh; translate: 0 -50%; }
       .card :global(.shot) { height: auto; aspect-ratio: 16 / 9.4; border-radius: 24px; }
       .say { padding-inline: 32px; } .say p { font-size: var(--text-body); margin-top: 14px; }
-      .remote { left: auto; right: var(--gut); bottom: auto; top: 52cqh; translate: 0 -50%; width: 318px; --r: 50px; }
+      .remote { left: auto; right: var(--gut); bottom: auto; top: 52cqh; translate: 0 -50%; width: 19.875rem; --r: 50px; }
       .face { gap: 16px; padding: 22px 22px 18px; grid-template-columns: 1fr; }
-      .lcd { min-height: 132px; padding: 18px 18px 14px; flex-direction: column; align-items: flex-start; border-radius: 28px 28px 12px 12px; }
+      .lcd { min-height: 8.25rem; padding: 18px 18px 14px; flex-direction: column; align-items: flex-start; border-radius: 28px 28px 12px 12px; }
       .lcd strong { font-size: 1.875rem; } .lcd span { font-size: 1.125rem; }
-      .keys { grid-template-columns: 1fr 1fr; gap: 10px 10px; } .keys button { min-height: 70px; border-radius: 20px; font-size: 0.875rem; }
+      .keys { grid-template-columns: 1fr 1fr; gap: 10px 10px; } .keys button { min-height: 4.375rem; border-radius: 20px; font-size: 0.875rem; }
       .num { display: inline; }
       .remote .btn { order: 0; font-size: 1rem; }
       .remote .link-call { box-shadow: none; min-height: 44px; width: auto; font-size: 1rem; }
@@ -268,10 +271,10 @@ const [first] = services;
     /* Tablets held upright */
     @media (min-width: 600px) and (max-width: 1023px) {
       .ac { width: 116cqw; left: -10cqw; }
-      .intro { left: 48px; right: 48px; top: max(300px, 38cqh); }
+      .intro { left: 48px; right: 48px; top: max(300px, 38svh); }
       .card { left: 48px; right: 48px; }
-      .card :global(.shot) { height: clamp(140px, 100cqh - 540px, 540px); }
-      .remote { left: 0; right: 0; margin-inline: auto; width: min(620px, 100% - 32px); }
+      .card :global(.shot) { height: clamp(140px, 100svh - 540px, 540px); }
+      .remote { left: 0; right: 0; margin-inline: auto; width: calc(100% - 96px); }
     }
     /* Small phones: address and hours are in the showroom section and the footer */
     @media (max-width: 1023px) and (max-height: 719px) {

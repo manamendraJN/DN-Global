@@ -18,9 +18,10 @@ const { light = false } = Astro.props;
 
 <style>
   .logo { display: inline-flex; align-items: center; gap: 10px; }
-  .tile { display: grid; place-items: center; flex: none; height: 44px; padding: 3px 0; border-radius: 10px; }
-  .tile img { height: 38px; width: auto; }
-  .name { height: 19px; width: auto; }
+  .tile { display: grid; place-items: center; flex: none; height: 2.75rem; padding: 3px 0; border-radius: 10px; }
+  .tile img { height: 2.375rem; max-width: none; width: auto; }
+  .name { height: 1.1875rem; width: auto; }
+  @media (max-width: 359px) { .name { height: 0.875rem; } }
   .light .tile { background: #fff; padding: 3px 6px; }
   .light .name { filter: brightness(0) invert(1); }
 </style>

@@ -18,15 +18,6 @@ function init(canvas: HTMLCanvasElement, hero: HTMLElement) {
   /** The air fades in below the edge of the hero, so there is no visible line */
   const FADE = 260;
   const edge = () => Math.max(-FADE, Math.round(hero.getBoundingClientRect().bottom));
-  let masked = NaN;
-  const mask = (y: number) => {
-    if (y === masked) return;
-    masked = y;
-    const image = y > -FADE ? `linear-gradient(transparent ${y}px, #000 ${y + FADE}px)` : "none";
-    canvas.style.setProperty("mask-image", image);
-    canvas.style.setProperty("-webkit-mask-image", image);
-  };
-
   const tick = (time: number) => {
     if ((odd = !odd)) return void requestAnimationFrame(tick); // half the frames are enough for something this soft
     const dt = Math.min(0.05, Math.max(0.001, (time - last) / 1000)), top = edge();
@@ -34,8 +25,7 @@ function init(canvas: HTMLCanvasElement, hero: HTMLElement) {
     flow += dt * 0.55 * energy * energy * (3 - 2 * energy) + Math.min(60, Math.abs(scrollY - lastY)) * 0.0008;
     lastY = scrollY;
     energy = Math.max(0, energy - dt / 4.5);
-    draw?.(canvas.clientWidth, canvas.clientHeight, flow, [0.5, 0.76, 0.93, 0.42]);
-    mask(top);
+    draw?.(canvas.clientWidth, canvas.clientHeight, flow, [0.5, 0.76, 0.93, 0.42], top, FADE);
     if (draw && top < innerHeight && energy > 0) requestAnimationFrame(tick);
     else running = false;
   };
@@ -46,8 +36,16 @@ function init(canvas: HTMLCanvasElement, hero: HTMLElement) {
     requestAnimationFrame(tick);
   };
 
+  // Made ready early and in a quiet moment, so nothing has to load while the sections change
+  const prepare = () => {
+    if (!asked && hero.hasAttribute("data-ready")) void start().catch(() => {});
+  };
+  const later = () => setTimeout(prepare, 2500);
+  if (document.readyState === "complete") later();
+  else addEventListener("load", later, { once: true });
+
   addEventListener("scroll", () => {
-    if (!asked && hero.getBoundingClientRect().bottom < innerHeight * 2) void start().catch(() => {});
+    prepare();
     if (edge() >= innerHeight) return;
     energy = 1;
     wake();

@@ -28,6 +28,7 @@ function init(root: HTMLElement) {
   const html = document.documentElement;
   const header = document.querySelector<HTMLElement>("[data-header]");
   const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
+  const says = cards.map((c) => c.querySelector<HTMLElement>("[data-say]")!);
   const keys = [...root.querySelectorAll<HTMLButtonElement>("[data-key]")];
   const lcd = $(root, "[data-lcd]");
   const lcdName = $(root, "[data-lcd-name]");
@@ -88,9 +89,11 @@ function init(root: HTMLElement) {
   /* ---------- The live 3D AC ---------- */
   const live3d = $<HTMLCanvasElement>(root, "[data-live-ac]");
   let unit: Ac | null = null;
-  let sharp = Math.min(devicePixelRatio || 1, 1.5);
+  const sharp = Math.min(devicePixelRatio || 1, 1.5);
   let airOnly = false;
-  const fit3d = () => unit?.size(W, H, airOnly ? 0.6 : sharp);
+  /** Share of the canvas in use. Resizing a canvas stops the page for a moment, so less detail means a smaller part, enlarged */
+  let detail = 1, part = 0;
+  const fit3d = () => unit?.size(W, H, sharp);
   const start3d = async () => {
     const { createAc } = await import("./ac-3d");
     unit = await createAc(live3d, live3d.dataset.model!);
@@ -159,6 +162,21 @@ function init(root: HTMLElement) {
     return seen;
   };
 
+  /**
+   * Like see(), but a card that is out of the story stays drawn, far too faint to notice. Then its photo and text are
+   * ready before they are needed, and nothing has to be drawn for the first time in the middle of a scroll.
+   */
+  let warmed = 0;
+  const seeCard = (i: number, opacity: number, usable: boolean) => {
+    if (opacity > 0.01 || i >= warmed) return see(cards[i], opacity, usable);
+    put(cards[i], "visibility", "visible");
+    put(cards[i], "opacity", "0.001");
+    if (!cards[i].inert) cards[i].inert = true;
+    put(says[i], "opacity", "0.01");
+    place(cards[i], 0, 0, 0);
+    return false;
+  };
+
   const render = (t: number, exit: number, mx: number, my: number) => {
     // Camera sway follows the mouse a little: near things move more than far things
     put(world, "perspective-origin", `${(50 + mx * 5).toFixed(2)}% ${((desktop ? 44 : 46) + my * 4).toFixed(2)}%`);
@@ -179,11 +197,15 @@ function init(root: HTMLElement) {
         // Soft air alone needs far fewer pixels, and it belongs behind the service cards
         airOnly = gone;
         put(live3d, "z-index", gone ? "-1" : "1");
-        fit3d();
+      }
+      const share = gone ? Math.min(detail, 0.6 / sharp) : detail;
+      if (share !== part) {
+        part = share;
+        put(live3d, "transform", share < 1 ? `scale(${1 / share})` : "none");
       }
       // The air is faint for a moment as the AC passes overhead, then flows on quietly behind the services
       const strength = mix(mix(desktop ? 1 : 0.85, 0.35, seg(a, 0.7, 1)), 0.9, seg(t, PASS, PASS + 0.5)) * (1 - seg(exit, 0.3, 0.7));
-            unit.draw({
+      unit.draw({
         x: mix(acX, W / 2, glide) - acW / 2,
         y: mix(acY, -acH * (desktop ? 0.95 : 0.9), Math.pow(a, 1.5)) - acH / 2,
         w: acW,
@@ -200,7 +222,7 @@ function init(root: HTMLElement) {
         to: run.to,
         flow: run.flow,
         spread: smooth(seg(a, 0.1, 0.75)),
-      }, strength, gone);
+      }, strength, gone, part);
       put(ac, "visibility", "hidden");
     } else {
       if (see(ac, 1 - seg(a, 0.85, 1), false)) place(ac, mix(0, W / 2 - acX, glide), -glide * a * H * (desktop ? 0.6 : 0.42), 620 * Math.pow(a, 1.7));
@@ -216,12 +238,12 @@ function init(root: HTMLElement) {
     cards.forEach((c, i) => {
       const d = i - step;
       if (d >= 0) {
-        if (!see(c, near * (d < 1 ? 1 - 0.55 * d : 0.45 * (1 - seg(d, 1, 1.7))), d < 0.3 && near > 0.9)) return;
-        put(c, "--near", (1 - seg(d, 0.3, 0.75)).toFixed(2)); // text shows once the card is close
+        if (!seeCard(i, near * (d < 1 ? 1 - 0.55 * d : 0.45 * (1 - seg(d, 1, 1.7))), d < 0.3 && near > 0.9)) return;
+        put(says[i], "opacity", (1 - seg(d, 0.3, 0.75)).toFixed(2)); // text shows once the card is close
         place(c, W * (desktop ? 0.44 : 0.3) * d + mx * -8, -H * (desktop ? 0.3 : 0.16) * d + my * -5, -1700 * d, ` rotateY(${(-14 * Math.min(d, 1) + mx * 2).toFixed(2)}deg)`);
       } else {
-        if (!see(c, 1 - seg(-d, 0.18, desktop ? 0.6 : 0.5), d > -0.3)) return;
-        put(c, "--near", "1.00");
+        if (!seeCard(i, 1 - seg(-d, 0.18, desktop ? 0.6 : 0.5), d > -0.3)) return;
+        put(says[i], "opacity", "1.00");
         place(c, W * 0.62 * d, H * 0.05 * -d, -640 * d, ` rotateY(${(-26 * d).toFixed(2)}deg)`);
       }
     });
@@ -230,8 +252,12 @@ function init(root: HTMLElement) {
     const r = desktop ? seg(a, 0.15, 0.95) : seg(a, 0.45, 0.8), rest = 1 - r;
     const nudge = Math.sin(Math.PI * clamp(step - Math.floor(step))) * (step > 0 ? 1 : 0);
     if (desktop) place(remote, 26 * rest + mx * 10, H * 0.42 * rest + my * 7, 110 * rest + nudge * 30, ` rotateX(${(24 * rest - my * 3).toFixed(2)}deg) rotateY(${(-27 * rest + mx * 6 - nudge * 9).toFixed(2)}deg) rotateZ(${(8 * rest).toFixed(2)}deg)`);
-    else place(remote, 0, H * 0.62 * rest, 0, ` rotateX(${(38 * rest).toFixed(2)}deg)`);
-    put(remote, "visibility", desktop || r > 0.02 ? "visible" : "hidden");
+    // Phones: before its turn it waits in place, too faint to notice, so the graphics chip has its shadows ready in time
+    const away = !desktop && r <= 0.02;
+    if (!desktop) place(remote, 0, away ? 0 : H * 0.62 * rest, 0, away ? "" : ` rotateX(${(38 * rest).toFixed(2)}deg)`);
+    put(remote, "visibility", away && !warmed ? "hidden" : "visible");
+    put(remote, "opacity", away ? "0.001" : "1");
+    if (remote.inert !== away) remote.inert = away;
     if (t > FIRST - EACH) show(clamp(Math.round(step), 0, 3));
     html.toggleAttribute("data-remote-on", !desktop && r > 0.35 && exit < 0.45);
 
@@ -277,10 +303,9 @@ function init(root: HTMLElement) {
       energy = clamp(energy - dt / 4.5);
       // On slow phones, draw the AC with fewer pixels so it stays smooth
       if (!(resting && run.to === 1)) slow += (dt * 1000 - slow) * 0.06;
-      if (slow > 27 && sharp > 1 && now < PASS) {
-        sharp *= 0.8;
+      if (slow > 27 && sharp * detail > 1 && now < PASS) {
+        detail *= 0.8;
         slow = 16;
-        fit3d();
       }
     }
     if (settled) ((now = t), (nowExit = e));
@@ -307,6 +332,15 @@ function init(root: HTMLElement) {
     root.setAttribute("data-ready", "");
     load3d();
     wake();
+    // Prepare the cards one by one, while the visitor is still reading the first screen
+    void (async () => {
+      for (const c of cards) {
+        await c.querySelector("img")?.decode().catch(() => {});
+        warmed++;
+        wake();
+        await new Promise((done) => setTimeout(done, 120));
+      }
+    })();
   };
   const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(ready, { timeout: 1500 }) : setTimeout(ready, 300));
   if (document.readyState === "complete") idle();
@@ -317,7 +351,12 @@ function init(root: HTMLElement) {
     energy = 1;
     if (root.getBoundingClientRect().bottom > -200 || nowExit < 1) wake();
   }, { passive: true });
-  addEventListener("resize", () => (measure(), wake()));
+  // Phones send "resize" when the address bar hides. The scene keeps its size then, so there is nothing to do
+  addEventListener("resize", () => {
+    if (stage.clientWidth === W && stage.clientHeight === H) return;
+    measure();
+    wake();
+  });
   if (matchMedia("(hover: hover) and (pointer: fine)").matches)
     stage.addEventListener("pointermove", (e) => {
       tx = (e.clientX / W) * 2 - 1;

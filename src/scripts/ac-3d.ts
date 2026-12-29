@@ -170,7 +170,7 @@ void main() {
 }`;
 const AIR_FRAG = `#version 300 es
 precision highp float; in vec2 vA; flat in float vL;
-uniform sampler2D uNoise; uniform float uFrom, uTo, uFlow, uFan; uniform vec4 uTone; out vec4 color;
+uniform sampler2D uNoise; uniform float uFrom, uTo, uFlow, uFan; uniform vec4 uTone; uniform vec2 uFade; out vec4 color;
 void main() {
   float u = vA.x, s = vA.y, o = vL * .37, f = uFlow, free_ = smoothstep(.1, .55, s);
   float drift = texture(uNoise, vec2(u * .16 + o, s * .34 - f * .1)).r, haze = texture(uNoise, vec2(u * (.3 + .15 * uFan) - o, s * .5 - f * .17 + drift * .3)).r;
@@ -182,6 +182,7 @@ void main() {
   float along = smoothstep(0., .17, s) * mix(1., .4, smoothstep(.35, 1., s)) * smoothstep(1., .78, s);
   float now = smoothstep(uTo, uTo - .35, s) * smoothstep(uFrom - .35, uFrom, s);
   float a = body * edge * along * now * uTone.a;
+  if (uFade.y > 0.) a *= smoothstep(uFade.x, uFade.x - uFade.y, gl_FragCoord.y); /* no hard line under the hero */
   a += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, a);
   color = vec4(uTone.rgb * a, a);
 }`;
@@ -266,11 +267,14 @@ export async function createBreeze(canvas: HTMLCanvasElement) {
   if (!gl || !made) return null;
   const drawAir = airTools(gl, made[0]);
   gl.enable(gl.BLEND);
-  return (W: number, H: number, flow: number, tone: Tone) => {
+  /** `from`: how far down the screen the air starts to appear, `fade`: the distance until it is fully there */
+  return (W: number, H: number, flow: number, tone: Tone, from: number, fade: number) => {
     const width = Math.round(W * 0.6), height = Math.round(H * 0.6); // soft shapes do not need every pixel
     if (canvas.width !== width || canvas.height !== height) ((canvas.width = width), (canvas.height = height));
     gl.viewport(0, 0, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    made[0].use();
+    gl.uniform2f(made[0].at("uFade"), (H - from) * 0.6, fade * 0.6);
     const w = Math.max(W, H * 0.9), h = w / FRAME;
     const { view } = camera({ x: (W - w) / 2, y: -h * 1.6, w, h, yaw: -0.02, tilt: -0.74, far: 6.2 }, W, H);
     drawAir(view, W / H, { from: 0, to: 1, flow, vane: 0.25 * Math.sin(flow * 0.6), spread: 1 }, tone);
@@ -320,13 +324,14 @@ export async function createAc(canvas: HTMLCanvasElement, url: string) {
     size(w: number, h: number, sharp: number) {
       W = w;
       H = h;
-      canvas.width = Math.round(w * sharp);
-      canvas.height = Math.round(h * sharp);
+      const width = Math.round(w * sharp), height = Math.round(h * sharp);
+      if (canvas.width !== width || canvas.height !== height) ((canvas.width = width), (canvas.height = height));
     },
-    /** `strength`: how clearly the air can be seen, 0 to 1. `gone`: the AC has left the screen, only its air is left */
-    draw(v: AcView, strength = 1, gone = false) {
+    /** `strength`: how clearly the air can be seen, 0 to 1. `gone`: the AC has left the screen, only its air is left.
+     *  `part`: draws in this share of the canvas (bottom left), to save work without changing its size */
+    draw(v: AcView, strength = 1, gone = false, part = 1) {
       const { eye, view } = camera(v, W, H);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.viewport(0, 0, Math.round(canvas.width * part), Math.round(canvas.height * part));
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (!gone) {
         body.use();

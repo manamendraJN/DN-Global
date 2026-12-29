@@ -11,7 +11,7 @@ import { telHref, waHref } from "../../lib/links";
     <p>{home.bandText}</p>
     <div class="cta">
       <a class="btn" href={waHref()} target="_blank" rel="noopener"><Icon name="wa" />WhatsApp us</a>
-      <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+      <a class="link-call" href={telHref()}><Icon name="phone" /><span><span class="call-word">Call </span>{business.phone}</span></a>
     </div>
   </div>
 </section>
@@ -25,7 +25,7 @@ import { telHref, waHref } from "../../lib/links";
   h2 { font-size: clamp(2.25rem, 1.3rem + 4vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; max-width: 15ch; }
   .copy p { margin-top: 20px; color: #d3e0ea; }
   .cta { margin-top: 32px; justify-content: center; }
-  .btn { background: #fff; color: var(--color-ink); border-radius: 99px; }
+  .btn { background: #fff; color: var(--color-ink); }
   .btn:hover { background: #dcebf5; }
   .btn :global(.icon) { color: var(--color-accent); }
   .link-call span { border-color: rgb(255 255 255 / 0.5); }

@@ -47,7 +47,7 @@ const mapQuery = `${business.street}, ${business.city} ${business.postalCode}, $
             <li><Icon name="clock" /><span>{business.hoursShort}</span></li>
           )
         }
-        {isReal(business.mapUrl) && <li><a href={business.mapUrl} target="_blank" rel="noopener">Get directions</a></li>}
+        {isReal(business.mapUrl) && <li class="under"><a href={business.mapUrl} target="_blank" rel="noopener">Get directions</a></li>}
       </ul>
     </div>
 
@@ -82,7 +82,7 @@ const mapQuery = `${business.street}, ${business.city} ${business.postalCode}, $
   /* With the small map: a fifth column on wide screens, under the details on smaller ones */
   @media (min-width: 768px) and (max-width: 1099px) { .has-map .map { grid-column: 2; } }
   @media (min-width: 1100px) and (max-width: 1239px) { .has-map .map { grid-column: 3 / -1; } }
-  @media (min-width: 1240px) { .has-map { gap: 32px; grid-template-columns: 1.15fr 0.65fr 1.2fr 1.15fr 1.5fr; } }
+  @media (min-width: 1240px) { .has-map { gap: 32px; grid-template-columns: 1fr auto auto 1.05fr 16.5rem; } }
   .map { height: 210px; border-radius: 16px; overflow: hidden; background: rgb(238 244 248 / 0.08); }
   .map iframe { display: block; width: 100%; height: 100%; border: 0; }
   .hours > span > span { display: block; }
@@ -94,8 +94,15 @@ const mapQuery = `${business.street}, ${business.city} ${business.postalCode}, $
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
   nav a, .contact a { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; }
   .contact li { display: flex; gap: 10px; align-items: center; min-height: 40px; color: var(--color-night-muted); }
+  /* Longer details: the icon lines up with the first line of text */
+  .contact li:not(:has(a)) { align-items: flex-start; padding-block: 8px; }
+  .contact li:not(:has(a)) :global(.icon) { margin-top: 2px; }
+  .contact .under { padding-left: 30px; }
+  @media (max-width: 767px) { nav ul { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
   .contact :global(.icon) { color: var(--color-night-muted); }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 8px; border-top: 1px solid rgb(238 244 248 / 0.14); color: var(--color-night-muted); font-size: 0.875rem; }
+  .base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 8px; color: var(--color-night-muted); font-size: 0.875rem; }
+  .base::before { content: ""; position: absolute; top: 0; inset-inline: 20px; height: 1px; background: rgb(238 244 248 / 0.14); }
+  @media (min-width: 768px) { .base::before { inset-inline: 48px; } }
   .base a { color: var(--color-night-muted); display: inline-flex; align-items: center; min-height: 44px; }
   .base { align-items: center; }
   .credit a { color: var(--color-night-text); text-decoration: underline; text-underline-offset: 3px; }

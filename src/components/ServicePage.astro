@@ -24,7 +24,7 @@ const isList = s.key === "repair"; // symptoms read better as a checklist
         <p class="lede">{s.page.intro}</p>
         <div class="cta">
           <a class="btn" href={waHref(s.wa)} target="_blank" rel="noopener"><Icon name="wa" />{s.cta}</a>
-          <a class="link-call" href={telHref()}><Icon name="phone" /><span>Call {business.phone}</span></a>
+          <a class="link-call" href={telHref()}><Icon name="phone" /><span><span class="call-word">Call </span>{business.phone}</span></a>
         </div>
         <p class="price-chip"><span>Price</span>{s.price}</p>
       </div>

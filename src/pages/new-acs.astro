@@ -43,5 +43,6 @@ const s = getService("new");
   .card-body { padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; flex: 1; }
   .card-body p { color: var(--color-muted); font-size: 0.9375rem; }
   .card-body .price { color: var(--color-ink); font-weight: 600; margin-bottom: 10px; }
-  .card-body :global(.btn) { margin-top: auto; }
+  .card-body :global(.btn) { margin-top: auto; white-space: nowrap; }
+  @media (min-width: 768px) and (max-width: 1023px) { .card-body :global(.btn) { padding-inline: 12px; } .card-body :global(.btn .icon) { display: none; } }
 </style>
